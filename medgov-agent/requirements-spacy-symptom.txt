@@ -1,0 +1,7 @@
+# OPTIONAL second BioBERT backend: en_biobert_ner_symptom (spaCy 3.5, symptom NER trained on
+# MACCROBAT + i2b2). spaCy 3.5 needs Python 3.11, so use a separate venv:
+#   uv venv -p 3.11 .venv311 && uv pip install -p .venv311 -r requirements.txt -r requirements-spacy-symptom.txt
+#   MEDGOV_NER=biobert-spacy .venv311/bin/python -m medgov train
+spacy>=3.5.1,<3.6.0
+spacy-transformers>=1.2,<1.3
+en_biobert_ner_symptom @ https://huggingface.co/pmaitra/en_biobert_ner_symptom/resolve/main/en_biobert_ner_symptom-any-py3-none-any.whl

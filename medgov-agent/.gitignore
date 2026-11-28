@@ -1,0 +1,11 @@
+.venv*/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/raw/
+data/sim_ledger.json*
+data/*.tmp
+models/
+config/chain.json
+config/secret.key
+.DS_Store

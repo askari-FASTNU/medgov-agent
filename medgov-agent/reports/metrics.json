@@ -1,0 +1,217 @@
+{
+  "n_stays": 222,
+  "n_patients": 64,
+  "ner_backend": "biobert-hf",
+  "classes": [
+    "analgesic_antipyretic",
+    "anti_infective",
+    "anticonvulsant",
+    "antiemetic",
+    "antipsychotic",
+    "antithrombotic",
+    "cardiovascular",
+    "diuretic",
+    "electrolyte",
+    "gi_acid_suppressant",
+    "insulin_glucose",
+    "opioid_analgesic",
+    "sedative"
+  ],
+  "class_counts": {
+    "analgesic_antipyretic": 39,
+    "anti_infective": 65,
+    "anticonvulsant": 15,
+    "antiemetic": 28,
+    "antipsychotic": 12,
+    "antithrombotic": 24,
+    "cardiovascular": 29,
+    "diuretic": 17,
+    "electrolyte": 12,
+    "gi_acid_suppressant": 20,
+    "insulin_glucose": 17,
+    "opioid_analgesic": 66,
+    "sedative": 28
+  },
+  "dropped_rare_classes": {
+    "vitamin_supplement": 10,
+    "laxative": 6,
+    "respiratory_steroid": 10,
+    "vasopressor": 8,
+    "antihistamine": 3
+  },
+  "stays_without_target_meds": 56,
+  "n_features": 76,
+  "symptom_vocab": 63,
+  "ner_extra_features": [
+    "bleed",
+    "chycardia",
+    "hem",
+    "idea",
+    "pain",
+    "su",
+    "swelling",
+    "ta",
+    "yncope",
+    "yperglycemia",
+    "ypertension",
+    "ypotension",
+    "yspnea"
+  ],
+  "use_vitals": false,
+  "stays_with_no_symptom_found": 3,
+  "cv_scheme": "5-fold GroupKFold by patient, 3 repeat(s)",
+  "cv": {
+    "rf": {
+      "macro_auc": {
+        "mean": 0.5850942322857734,
+        "std": 0.009324583522866914
+      },
+      "micro_ap": {
+        "mean": 0.23048811894676136,
+        "std": 0.00817303480497223
+      },
+      "micro_f1@0.5": {
+        "mean": 0.2971221382733533,
+        "std": 0.010376260018558871
+      },
+      "top1_hit": {
+        "mean": 0.4497991967871486,
+        "std": 0.034895877905587874
+      },
+      "top3_hit": {
+        "mean": 0.7610441767068273,
+        "std": 0.012378341371423664
+      }
+    },
+    "svm": {
+      "macro_auc": {
+        "mean": 0.46806074319921115,
+        "std": 0.01923696950620921
+      },
+      "micro_ap": {
+        "mean": 0.2406987211392508,
+        "std": 0.013869120243406545
+      },
+      "micro_f1@0.5": {
+        "mean": 0.05583283251476818,
+        "std": 0.012514263229234678
+      },
+      "top1_hit": {
+        "mean": 0.4477911646586345,
+        "std": 0.01135914507930198
+      },
+      "top3_hit": {
+        "mean": 0.7208835341365463,
+        "std": 0.0075133682465340235
+      }
+    },
+    "gb": {
+      "macro_auc": {
+        "mean": 0.5196807948635808,
+        "std": 0.008331733141416994
+      },
+      "micro_ap": {
+        "mean": 0.23007415726468586,
+        "std": 0.010695258772642652
+      },
+      "micro_f1@0.5": {
+        "mean": 0.19128320174096505,
+        "std": 0.006789511198197916
+      },
+      "top1_hit": {
+        "mean": 0.4497991967871486,
+        "std": 0.028820682920496634
+      },
+      "top3_hit": {
+        "mean": 0.7409638554216867,
+        "std": 0.0214399161687376
+      }
+    },
+    "ensemble": {
+      "macro_auc": {
+        "mean": 0.5681513070582112,
+        "std": 0.007745141024242036
+      },
+      "micro_ap": {
+        "mean": 0.24959547493160042,
+        "std": 0.005930192745723325
+      },
+      "micro_f1@0.5": {
+        "mean": 0.1839728271398506,
+        "std": 0.02641088566226052
+      },
+      "top1_hit": {
+        "mean": 0.47188755020080314,
+        "std": 0.023244652415241422
+      },
+      "top3_hit": {
+        "mean": 0.7369477911646586,
+        "std": 0.01727374551614984
+      }
+    },
+    "prevalence_baseline": {
+      "macro_auc": {
+        "mean": 0.5,
+        "std": 0.0
+      },
+      "micro_ap": {
+        "mean": 0.22575603160280577,
+        "std": 0.0
+      },
+      "micro_f1@0.5": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "top1_hit": {
+        "mean": 0.39759036144578314,
+        "std": 0.0
+      },
+      "top3_hit": {
+        "mean": 0.7590361445783133,
+        "std": 0.0
+      }
+    }
+  },
+  "cv_alternative": {
+    "label": "symptoms + triage vitals",
+    "ensemble": {
+      "macro_auc": {
+        "mean": 0.550220094625724,
+        "std": 0.0070600480974305066
+      },
+      "micro_ap": {
+        "mean": 0.28159263478697133,
+        "std": 0.006815264722113359
+      },
+      "micro_f1@0.5": {
+        "mean": 0.17919250090866612,
+        "std": 0.009162900887272799
+      },
+      "top1_hit": {
+        "mean": 0.47389558232931733,
+        "std": 0.01987850388877844
+      },
+      "top3_hit": {
+        "mean": 0.7690763052208837,
+        "std": 0.01419893134912748
+      }
+    }
+  },
+  "per_class_auc": {
+    "analgesic_antipyretic": 0.4485077763766288,
+    "anti_infective": 0.6007839294463498,
+    "anticonvulsant": 0.7138486312399355,
+    "antiemetic": 0.5647091310751104,
+    "antipsychotic": 0.4716269841269841,
+    "antithrombotic": 0.5677609427609428,
+    "cardiovascular": 0.5371627657673753,
+    "diuretic": 0.5406025824964131,
+    "electrolyte": 0.6557539682539683,
+    "gi_acid_suppressant": 0.48168316831683167,
+    "insulin_glucose": 0.5684361549497847,
+    "opioid_analgesic": 0.6067890442890443,
+    "sedative": 0.5901141384388807
+  },
+  "model_sha256": "7de5b67b5a41475aec0e3d6dee6086c36eee3c07447b999cae553ed0078da399",
+  "train_seconds": 154.6
+}

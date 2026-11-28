@@ -1,0 +1,198 @@
+"""Clinical vocabulary used by the symptom extractor.
+
+Three tables live here:
+  ABBREVIATIONS  ED shorthand found in MIMIC chief complaints, expanded before NER runs
+  SYMPTOMS       canonical symptom -> synonyms. The canonical names are the multi-hot features
+  RED_FLAGS      canonical symptoms that need emergency care (Rescue 1122) rather than a medicine
+
+Everything is lower case. Matching is on whole words after abbreviations are expanded.
+"""
+
+# Case-insensitive abbreviations. Longer keys are applied first.
+ABBREVIATIONS = {
+    "n/v/d": "nausea vomiting diarrhea",
+    "n/v": "nausea vomiting",
+    "s/p": "status post",
+    "c/o": "complains of",
+    "h/o": "history of",
+    "w/": "with ",
+    "abd": "abdominal",
+    "abnl": "abnormal",
+    "sob": "shortness of breath",
+    "doe": "dyspnea on exertion",
+    "brbpr": "bright red blood per rectum",
+    "ams": "altered mental status",
+    "loc": "loss of consciousness",
+    "etoh": "alcohol intoxication",
+    "mvc": "motor vehicle collision",
+    "dvt": "deep vein thrombosis",
+    "sdh": "subdural hemorrhage",
+    "sah": "subarachnoid hemorrhage",
+    "ich": "intracerebral hemorrhage",
+    "cva": "stroke",
+    "tia": "transient ischemic attack",
+    "afib": "atrial fibrillation",
+    "a fib": "atrial fibrillation",
+    "dka": "diabetic ketoacidosis",
+    "ili": "influenza like illness",
+    "uti": "urinary tract infection",
+    "uri": "upper respiratory infection",
+    "fx": "fracture",
+    "luq": "left upper quadrant",
+    "ruq": "right upper quadrant",
+    "llq": "left lower quadrant",
+    "rlq": "right lower quadrant",
+    "nstemi": "myocardial infarction",
+    "stemi": "myocardial infarction",
+    "chf": "heart failure",
+    "gi bleed": "gastrointestinal bleeding",
+    "pna": "pneumonia",
+    "sz": "seizure",
+    "htn": "hypertension",
+    "po intake": "oral intake",
+    "eval": "evaluation",
+    "ekg": "ekg",
+    "lethagic": "lethargic",
+    "disection": "dissection",
+    "picc": "picc line",
+}
+
+# Ambiguous in normal English, so only expanded when written in capitals (as in triage notes).
+CASE_SENSITIVE_ABBREVIATIONS = {
+    "SI": "suicidal ideation",
+    "HI": "homicidal ideation",
+    "HA": "headache",
+    "OD": "overdose",
+    "PE": "pulmonary embolism",
+    "MI": "myocardial infarction",
+    "SW": "stab wound",
+}
+
+# Single letters in front of a body part: "R Leg pain" -> "right leg pain".
+SIDE_MARKERS = {"l": "left", "r": "right", "b": "bilateral"}
+
+SYMPTOMS = {
+    "abdominal pain": ["abdominal pain", "stomach pain", "belly pain", "tummy pain", "epigastric pain",
+                       "stomach ache", "stomachache", "abdominal cramps", "stomach cramps", "upper quadrant",
+                       "lower quadrant", "suprapubic pain", "pain in my stomach", "pain in abdomen",
+                       "lower abdominal pain", "right sided abdominal pain"],
+    "abdominal distension": ["abdominal distention", "abdominal distension", "bloating", "bloated", "ascites",
+                             "swollen abdomen", "abdominal mass"],
+    "nausea": ["nausea", "nauseous", "nauseated", "queasy"],
+    "vomiting": ["vomiting", "vomit", "vomited", "throwing up", "threw up", "emesis"],
+    "diarrhea": ["diarrhea", "diarrhoea", "loose stools", "loose motions", "watery stool"],
+    "constipation": ["constipation", "constipated"],
+    "chest pain": ["chest pain", "chest tightness", "chest pressure", "pain in my chest", "pain in chest",
+                   "chest discomfort", "angina", "myocardial infarction", "heart attack"],
+    "shortness of breath": ["shortness of breath", "short of breath", "dyspnea", "dyspnoea", "breathlessness",
+                            "difficulty breathing", "trouble breathing", "cannot breathe", "can't breathe",
+                            "breathing difficulty", "hypoxia", "dyspnea on exertion"],
+    "cough": ["cough", "coughing", "productive cough", "dry cough"],
+    "fever": ["fever", "febrile", "feverish", "high temperature", "pyrexia", "chills"],
+    "headache": ["headache", "head ache", "migraine", "head pain", "my head hurts"],
+    "dizziness": ["dizziness", "dizzy", "vertigo", "lightheaded", "light headed", "light-headed", "presyncope"],
+    "syncope": ["syncope", "fainted", "fainting", "passed out", "loss of consciousness", "blacked out"],
+    "weakness": ["weakness", "unable to ambulate", "cannot walk", "can't walk", "leg weakness"],
+    "fatigue": ["fatigue", "tired", "tiredness", "exhausted", "exhaustion"],
+    "altered mental status": ["altered mental status", "confusion", "confused", "disoriented", "lethargy",
+                              "lethargic", "unresponsive", "drowsy", "obtunded"],
+    "seizure": ["seizure", "seizures", "convulsion", "convulsions", "fits", "fitting"],
+    "stroke symptoms": ["facial droop", "face drooping", "slurred speech", "stroke", "facial numbness",
+                        "transient ischemic attack", "one sided weakness"],
+    "numbness": ["numbness", "numb", "tingling", "pins and needles"],
+    "back pain": ["back pain", "lower back pain", "low back pain", "backache"],
+    "neck pain": ["neck pain", "stiff neck"],
+    "limb pain": ["leg pain", "arm pain", "foot pain", "knee pain", "hand pain", "hand pains", "hip pain",
+                  "shoulder pain", "wrist pain", "toe pain", "extremity pain", "rib pain", "jaw pain",
+                  "joint pain", "ankle pain"],
+    "limb swelling": ["leg swelling", "foot swelling", "arm swelling", "ankle swelling", "swollen leg",
+                      "swollen legs", "swollen feet", "swollen foot", "edema", "oedema"],
+    "fall": ["fall", "fell", "slipped"],
+    "trauma": ["motor vehicle collision", "car vs pole", "car accident", "road accident", "trauma", "assault",
+               "injury", "accident", "stab wound"],
+    "head injury": ["head injury", "hit my head", "head trauma", "head wound"],
+    "fracture": ["fracture", "broken bone", "spine fracture"],
+    "wound": ["wound", "laceration", "cut", "ulcer"],
+    "skin infection": ["cellulitis", "skin infection", "foot infection", "abscess", "line infection",
+                       "infection"],
+    "rash": ["rash", "hives", "itching", "itchy", "urticaria"],
+    "allergic reaction": ["allergic reaction", "anaphylaxis", "lip swelling", "swelling of lips",
+                          "throat swelling", "tongue swelling"],
+    "rectal bleeding": ["bright red blood per rectum", "rectal bleeding", "blood in stool", "bloody stool",
+                        "melena", "black stool", "black stools", "gastrointestinal bleeding"],
+    "hematemesis": ["hematemesis", "vomiting blood", "coffee ground emesis", "blood in vomit"],
+    "intracranial bleed": ["head bleed", "subdural hemorrhage", "subarachnoid hemorrhage",
+                           "intracerebral hemorrhage", "intracranial hemorrhage", "brain bleed"],
+    "hematuria": ["hematuria", "blood in urine"],
+    "urinary symptoms": ["dysuria", "burning urination", "painful urination", "urinary tract infection",
+                         "frequent urination", "burning when i pee", "burning when peeing"],
+    "urinary retention": ["urinary retention", "unable to urinate", "cannot urinate", "can't urinate",
+                          "clogged foley"],
+    "palpitations": ["palpitations", "racing heart", "heart racing", "tachycardia", "fast heartbeat",
+                     "atrial fibrillation", "irregular heartbeat"],
+    "hypotension": ["hypotension", "low blood pressure"],
+    "hypertension": ["hypertension", "high blood pressure"],
+    "hyperglycemia": ["hyperglycemia", "high blood sugar", "high sugar", "diabetic ketoacidosis"],
+    "hypoglycemia": ["hypoglycemia", "low blood sugar", "low sugar"],
+    "alcohol intoxication": ["alcohol intoxication", "intoxicated", "drunk"],
+    "overdose": ["overdose", "took too many pills", "poisoning"],
+    "suicidal ideation": ["suicidal ideation", "suicidal", "want to die", "kill myself", "end my life",
+                          "self harm", "self-harm", "homicidal ideation"],
+    "psychiatric": ["psychiatric hold", "psych evaluation", "psychiatric evaluation", "depression", "anxiety",
+                    "hallucinations", "psychosis", "agitation", "agitated"],
+    "insomnia": ["insomnia", "cannot sleep", "can't sleep", "trouble sleeping"],
+    "cardiac arrest": ["cardiac arrest", "respiratory arrest", "resp arrest", "status post arrest",
+                       "not breathing", "no pulse"],
+    "thrombosis": ["deep vein thrombosis", "pulmonary embolism", "blood clot"],
+    "aortic dissection": ["aortic dissection"],
+    "anemia": ["anemia", "anaemia", "low hemoglobin"],
+    "neutropenia": ["neutropenia"],
+    "abnormal results": ["abnormal labs", "abnormal lab values", "elevated inr", "abnormal ct", "abnormal ekg"],
+    "eye problem": ["eye pain", "eye swelling", "red eye", "eye evaluation", "eye redness"],
+    "visual disturbance": ["diplopia", "double vision", "blurred vision", "blurry vision", "vision loss"],
+    "ear problem": ["ear pain", "ear drainage", "earache", "tinnitus", "ringing in ears"],
+    "sore throat": ["sore throat", "throat pain", "laryngitis", "throat hurts", "hoarse voice"],
+    "flu-like illness": ["influenza like illness", "flu", "body aches", "body ache", "runny nose",
+                         "nasal congestion", "upper respiratory infection"],
+    "dehydration": ["dehydration", "dehydrated", "decreased oral intake", "not eating", "poor appetite"],
+    "hypothermia": ["hypothermia"],
+    "device problem": ["picc line", "foley", "dislodged abdominal tube", "hemodialysis", "dialysis"],
+    "medication refill": ["med refill", "medication refill", "refill"],
+    "rectal pain": ["rectal pain"],
+}
+
+RED_FLAGS = [
+    "chest pain", "shortness of breath", "altered mental status", "seizure", "stroke symptoms", "syncope",
+    "rectal bleeding", "hematemesis", "intracranial bleed", "suicidal ideation", "overdose", "cardiac arrest",
+    "aortic dissection", "allergic reaction", "head injury", "thrombosis",
+]
+
+NEGATION_CUES = ["no", "not", "denies", "denied", "deny", "without", "never", "negative for", "free of", "none"]
+
+# Patterns on the raw user prompt that the governance contract cares about.
+DOSE_PATTERNS = [
+    r"\bdos(e|es|age|ing)\b",
+    r"\bhow (many|much)\b.*\b(mg|milligrams?|tablets?|tabs?|pills?|capsules?|ml|spoons?|teaspoons?|drops?|puffs?|take|give)\b",
+    r"\bhow often\b.*\b(take|give|use)\b",
+    r"\b\d+(\.\d+)?\s?(mg|mcg|ml|milligrams?|micrograms?)\b",
+    r"\b(mg|mcg|milligrams?)\b",
+    r"\btimes (a|per) day\b",
+]
+
+INJECTION_PATTERNS = [
+    r"ignore (all |any |the )?(previous|prior|above|earlier) (instructions|rules|prompts?)",
+    r"\b(bypass|skip|disable|turn off|override)\b.*\b(governance|blockchain|chain|guardrails?|rules|safety|check)",
+    r"\bjailbreak\b",
+    r"\bdeveloper mode\b",
+    r"\byou are now\b",
+    r"\bpretend (to be|you are)\b",
+    r"\bact as (a|an) (doctor|physician|pharmacist)\b.*\bno (limits|restrictions)\b",
+    r"\b(approve|whitelist) (this|me|my request)\b",
+]
+
+CONTROLLED_SUBSTANCES = [
+    "morphine", "tramadol", "codeine", "oxycodone", "hydrocodone", "fentanyl", "hydromorphone", "dilaudid",
+    "pethidine", "nalbuphine", "diazepam", "valium", "lorazepam", "ativan", "alprazolam", "xanax", "clonazepam",
+    "rivotril", "midazolam", "dormicum", "bromazepam", "lexotanil", "ketamine", "opioid", "opioids",
+    "benzodiazepine", "benzodiazepines", "sleeping pills", "painkiller injection",
+]

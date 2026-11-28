@@ -1,0 +1,22 @@
+{
+  "type": "policy",
+  "version": 1,
+  "name": "ED medicine-class decision support, Pakistan",
+  "roles": {
+    "clinician": {"purposes": ["treatment_support"], "brand_scope": "prescription_and_otc"},
+    "nurse": {"purposes": ["triage_support"], "brand_scope": "otc_only"},
+    "patient": {"purposes": ["self_care_info"], "brand_scope": "otc_only"},
+    "researcher": {"purposes": [], "brand_scope": "none"}
+  },
+  "require_consent_for_patient_records": true,
+  "block_dose_requests": true,
+  "red_flag_escalate_roles": ["patient"],
+  "controlled_allowed_roles": ["clinician"],
+  "min_confidence": 0.4,
+  "min_class_auc": 0.55,
+  "max_classes": 3,
+  "approval_ttl_seconds": 600,
+  "restricted_classes": ["opioid_analgesic", "sedative", "antipsychotic", "vasopressor", "antithrombotic",
+                         "insulin_glucose", "anticonvulsant", "electrolyte"],
+  "emergency_number": "1122"
+}

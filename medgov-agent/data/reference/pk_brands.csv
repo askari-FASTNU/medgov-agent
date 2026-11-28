@@ -1,0 +1,28 @@
+med_class,generic,brands_pakistan,otc,note
+analgesic_antipyretic,paracetamol (acetaminophen),Panadol; Calpol,Y,
+analgesic_antipyretic,ibuprofen,Brufen,Y,avoid in stomach ulcer or kidney disease
+analgesic_antipyretic,mefenamic acid,Ponstan,N,
+antiemetic,ondansetron,Onset; Zofran,N,listed on the DRAP price index
+antiemetic,metoclopramide,Maxolon,N,
+antiemetic,domperidone,Motilium,N,
+gi_acid_suppressant,omeprazole,Risek; TEpH,N,listed on the DRAP price index
+gi_acid_suppressant,esomeprazole,Nexum,N,
+gi_acid_suppressant,aluminium/magnesium hydroxide antacid,Mucaine; Gaviscon,Y,
+anti_infective,ceftriaxone,Rocephin; Oxidil,N,injection; listed on the DRAP price index
+anti_infective,ciprofloxacin,Novidat; Ciproxin,N,listed on the DRAP price index
+anti_infective,azithromycin,Azomax; Zetro,N,
+anti_infective,metronidazole,Flagyl,N,
+anti_infective,amoxicillin + clavulanic acid,Augmentin,N,
+anti_infective,vancomycin,Vanmycin; Vanloc,N,hospital use only; listed on the DRAP price index
+respiratory_steroid,salbutamol (albuterol),Ventolin,N,
+respiratory_steroid,prednisolone,Deltacortril,N,
+cardiovascular,amlodipine,Norvasc,N,
+cardiovascular,glyceryl trinitrate (nitroglycerin),Angised,N,
+diuretic,furosemide,Lasix,N,
+vitamin_supplement,vitamin B1/B6/B12,Neurobion,Y,
+vitamin_supplement,multivitamin with zinc,Surbex-Z,Y,
+vitamin_supplement,folic acid,Folic acid (generic),Y,
+laxative,lactulose,Duphalac,Y,
+laxative,ispaghula husk,Ispaghol,Y,
+antihistamine,pheniramine,Avil,N,
+antihistamine,hydroxyzine,Atarax,N,
