@@ -37,6 +37,9 @@ x()        { local n=$1; shift; "$CTR" exec "$(cname "$n")" "$@"; }
 cli()      { local n=$1; shift; x "$n" multichain-cli $CHAIN -rpcuser=$RPCUSER -rpcpassword=$RPCPASS -rpcport=$RPCPORT "$@"; }
 ip_of()    { "$CTR" inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$(cname "$1")"; }
 die()      { echo "ERROR: $*" >&2; exit 1; }
+# Start multichaind in the background inside a container. Its output is redirected *inside* the
+# container; otherwise the daemon keeps the exec pipe open and "nerdctl exec" never returns.
+startd()   { local n=$1; shift; x "$n" sh -c "multichaind $* -daemon >/dev/null 2>&1 </dev/null"; }
 
 wait_rpc() {
   for _ in $(seq 1 60); do
@@ -73,12 +76,12 @@ join() {
   # First start without permission prints the node's address and exits; the gov node grants it; restart.
   local n=$1 perms=$2 seed out addr
   seed="$(ip_of gov):$NETPORT"
-  out=$(x "$n" sh -c "timeout 90 multichaind $CHAIN@$seed $RPCARGS 2>&1" || true)
+  out=$(x "$n" sh -c "timeout 90 multichaind $CHAIN@$seed $RPCARGS 2>&1" 2>/dev/null || true)  # exits 1 by design
   addr=$(echo "$out" | grep -oE 'grant [1-9A-HJ-NP-Za-km-z]{25,40}' | head -1 | awk '{print $2}')
   [ -n "$addr" ] || { echo "$out"; die "could not read the wallet address of $n"; }
   cli gov grant "$addr" "$perms" >/dev/null
   echo "gov granted $perms to $n ($addr)"
-  x "$n" multichaind "$CHAIN@$seed" $RPCARGS -daemon >/dev/null
+  startd "$n" "$CHAIN@$seed" $RPCARGS
   wait_rpc "$n"
 }
 
@@ -106,7 +109,7 @@ up() {
   echo "== creating chain $CHAIN on gov"
   x gov multichain-util create $CHAIN -default-network-port=$NETPORT -default-rpc-port=$RPCPORT \
       -target-block-time=5 >/dev/null
-  x gov multichaind $CHAIN $RPCARGS -daemon >/dev/null
+  startd gov $CHAIN $RPCARGS
   wait_rpc gov
   echo "== connecting hospital and auditor"
   join hospital connect,send,receive
@@ -119,11 +122,11 @@ up() {
 
 start() {
   for n in $NODES; do "$CTR" start "$(cname "$n")" >/dev/null; done
-  x gov multichaind $CHAIN $RPCARGS -daemon >/dev/null
+  startd gov $CHAIN $RPCARGS
   wait_rpc gov
   local seed; seed="$(ip_of gov):$NETPORT"
   for n in hospital auditor; do
-    x "$n" multichaind "$CHAIN@$seed" $RPCARGS -daemon >/dev/null
+    startd "$n" "$CHAIN@$seed" $RPCARGS
     wait_rpc "$n"
   done
   status

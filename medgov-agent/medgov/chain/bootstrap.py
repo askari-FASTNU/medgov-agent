@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import time
 
 from ..config import CONTRACT_FILE, FILTER_DIR, POLICY_V1
 from .rpc import Ledger, RPCError
@@ -36,6 +37,20 @@ def _ok(fn, *a, exists_ok=("already exists",)):
         raise
 
 
+def _subscribe_when_visible(ledger: Ledger, node: str, stream: str, wait: float = 90.0) -> None:
+    """A stream created on the gov node reaches the other nodes a few seconds later (next block or
+    mempool relay), so retry "Entity with this name not found" (-708) until it arrives."""
+    deadline = time.time() + wait
+    while True:
+        try:
+            ledger.call(node, "subscribe", stream, True)
+            return
+        except RPCError as e:
+            if e.code != -708 or time.time() >= deadline:
+                raise
+            time.sleep(2)
+
+
 def bootstrap(ledger: Ledger, log=print) -> dict:
     gov = ledger.node("gov")
     for stream, writer in STREAM_WRITERS.items():
@@ -48,12 +63,13 @@ def bootstrap(ledger: Ledger, log=print) -> dict:
     for stream, fname in FILTERS.items():
         code = (FILTER_DIR / f"{fname}.js").read_text()
         _ok(gov.rpc.call, "create", "streamfilter", fname, {}, code)
-        gov.rpc.call("approvefrom", gov.address, fname, {"for": stream, "approve": True})
+        _ok(gov.rpc.call, "approvefrom", gov.address, fname, {"for": stream, "approve": True},
+            exists_ok=("already",))
         log(f"filter {fname:17} approved for {stream}")
 
     for name in ledger.nodes:
         for stream in STREAM_WRITERS:
-            ledger.call(name, "subscribe", stream, True)
+            _subscribe_when_visible(ledger, name, stream)
     log("all nodes subscribed to all streams")
 
     existing = [i for i in ledger.items("gov", "policy") if i.valid]
