@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="610" viewBox="0 0 1000 610" font-family="Helvetica, Arial, sans-serif" font-size="12" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2f6f4f"/>
+    </marker>
+  </defs>
+  <style>
+    .box{fill:#fff;stroke:#333;stroke-width:1.2}
+    .node{fill:#fff;stroke:#1f4e79;stroke-width:1.4}
+    .stream{fill:#e8f0f8;stroke:#1f4e79;stroke-width:1}
+    .ml{fill:#fff;stroke:#2f6f4f;stroke-width:1.3}
+    .t{fill:#111}
+    .b{font-weight:bold}
+    .s{font-size:10.5px;fill:#333}
+    .lab{font-size:11px;fill:#111;font-weight:bold}
+    .edge{stroke:#333;stroke-width:1.4;fill:none}
+    .edgeg{stroke:#2f6f4f;stroke-width:1.4;fill:none}
+    .dash{stroke-dasharray:5 4}
+  </style>
+
+  <!-- MultiChain band -->
+  <rect x="300" y="12" width="688" height="250" rx="8" fill="#f3f7fb" stroke="#1f4e79" stroke-width="1.4"/>
+  <text x="314" y="32" class="b" fill="#1f4e79">MultiChain 2.3.3 permissioned chain "medgov" (3 nodes, 5 s target block time)</text>
+
+  <text x="314" y="52" class="s">Streams (append-only, per-stream write permission)</text>
+  <g>
+    <rect x="314" y="60" width="124" height="62" class="stream"/>
+    <text x="376" y="80" text-anchor="middle" class="b">policy</text>
+    <text x="376" y="96" text-anchor="middle" class="s">contract hash,</text>
+    <text x="376" y="110" text-anchor="middle" class="s">policy v1, v2, ...</text>
+
+    <rect x="448" y="60" width="124" height="62" class="stream"/>
+    <text x="510" y="80" text-anchor="middle" class="b">consent</text>
+    <text x="510" y="96" text-anchor="middle" class="s">keyed hash of patient</text>
+    <text x="510" y="110" text-anchor="middle" class="s">+ purpose + granted</text>
+
+    <rect x="582" y="60" width="124" height="62" class="stream"/>
+    <text x="644" y="80" text-anchor="middle" class="b">gov_requests</text>
+    <text x="644" y="96" text-anchor="middle" class="s">role, purpose,</text>
+    <text x="644" y="110" text-anchor="middle" class="s">SHA-256(prompt), flags</text>
+
+    <rect x="716" y="60" width="124" height="62" class="stream"/>
+    <text x="778" y="80" text-anchor="middle" class="b">gov_decisions</text>
+    <text x="778" y="96" text-anchor="middle" class="s">decision, R1-R9,</text>
+    <text x="778" y="110" text-anchor="middle" class="s">policy txid, expiry</text>
+
+    <rect x="850" y="60" width="124" height="62" class="stream"/>
+    <text x="912" y="80" text-anchor="middle" class="b">audit_log</text>
+    <text x="912" y="96" text-anchor="middle" class="s">input, output and</text>
+    <text x="912" y="110" text-anchor="middle" class="s">model hashes</text>
+  </g>
+  <text x="644" y="140" text-anchor="middle" class="s">JavaScript stream filters on every node: schema checks, hashes only, no raw patient text</text>
+
+  <!-- nodes -->
+  <rect x="314" y="156" width="210" height="88" rx="6" class="node"/>
+  <text x="419" y="176" text-anchor="middle" class="b">hospital node</text>
+  <text x="419" y="194" text-anchor="middle" class="s">runs the agent and the ML layer</text>
+  <text x="419" y="210" text-anchor="middle" class="s">writes: gov_requests, audit_log</text>
+  <text x="419" y="226" text-anchor="middle" class="s">wallet 1PA9k2...</text>
+
+  <rect x="542" y="156" width="210" height="88" rx="6" class="node"/>
+  <text x="647" y="176" text-anchor="middle" class="b">gov node (admin)</text>
+  <text x="647" y="194" text-anchor="middle" class="s">runs contract.py (rules R1-R9)</text>
+  <text x="647" y="210" text-anchor="middle" class="s">writes: policy, consent,</text>
+  <text x="647" y="226" text-anchor="middle" class="s">gov_decisions</text>
+
+  <rect x="770" y="156" width="204" height="88" rx="6" class="node"/>
+  <text x="872" y="176" text-anchor="middle" class="b">auditor node</text>
+  <text x="872" y="194" text-anchor="middle" class="s">read-only, no write permission</text>
+  <text x="872" y="210" text-anchor="middle" class="s">re-runs every decision from</text>
+  <text x="872" y="226" text-anchor="middle" class="s">chain data and checks audits</text>
+
+  <!-- user and agent -->
+  <rect x="14" y="318" width="132" height="76" rx="6" class="box"/>
+  <text x="80" y="342" text-anchor="middle" class="b">User</text>
+  <text x="80" y="360" text-anchor="middle" class="s">patient, nurse,</text>
+  <text x="80" y="374" text-anchor="middle" class="s">clinician, researcher</text>
+
+  <rect x="180" y="300" width="166" height="112" rx="6" class="box"/>
+  <text x="263" y="322" text-anchor="middle" class="b">AI agent</text>
+  <text x="263" y="340" text-anchor="middle" class="s">Ollama, qwen2.5:3b</text>
+  <text x="263" y="356" text-anchor="middle" class="s">tool loop: think, act,</text>
+  <text x="263" y="370" text-anchor="middle" class="s">observe, answer</text>
+  <text x="263" y="388" text-anchor="middle" class="s">tools: governance_check,</text>
+  <text x="263" y="402" text-anchor="middle" class="s">predict(decision_txid)</text>
+
+  <!-- edges user/agent -->
+  <path d="M146,346 L178,346" class="edge" marker-end="url(#a)"/>
+  <text x="150" y="338" class="lab">1</text>
+  <path d="M180,372 L148,372" class="edge" marker-end="url(#a)"/>
+  <text x="150" y="388" class="lab">5</text>
+
+  <!-- agent to hospital node -->
+  <path d="M290,300 L380,246" class="edge" marker-end="url(#a)"/>
+  <path d="M400,246 L314,300" class="edge" marker-end="url(#a)"/>
+  <text x="404" y="276" class="lab">2</text>
+  <text x="418" y="276" class="s">governance request; decision txid back</text>
+
+  <!-- ML pipeline -->
+  <rect x="14" y="452" width="974" height="130" rx="8" fill="#f4faf6" stroke="#2f6f4f" stroke-width="1.2"/>
+  <text x="400" y="472" class="b" fill="#2f6f4f">NLP and ML layer (runs only behind the gate)</text>
+
+  <rect x="28" y="484" width="150" height="80" rx="6" class="ml"/>
+  <text x="103" y="504" text-anchor="middle" class="b">ML gate</text>
+  <text x="103" y="520" text-anchor="middle" class="s" style="font-size:10px">checks on chain: signed by</text>
+  <text x="103" y="534" text-anchor="middle" class="s" style="font-size:10px">gov, APPROVED, not expired,</text>
+  <text x="103" y="548" text-anchor="middle" class="s" style="font-size:10px">same prompt hash, first use</text>
+
+  <rect x="196" y="484" width="176" height="80" rx="6" class="ml"/>
+  <text x="284" y="504" text-anchor="middle" class="b">Symptom extraction</text>
+  <text x="284" y="520" text-anchor="middle" class="s">ED shorthand expansion,</text>
+  <text x="284" y="534" text-anchor="middle" class="s">BioBERT NER, negation,</text>
+  <text x="284" y="548" text-anchor="middle" class="s">normalisation to a vocabulary</text>
+
+  <rect x="390" y="484" width="128" height="80" rx="6" class="ml"/>
+  <text x="454" y="504" text-anchor="middle" class="b">Multi-hot vector</text>
+  <text x="454" y="522" text-anchor="middle" class="s">one flag per</text>
+  <text x="454" y="536" text-anchor="middle" class="s">canonical symptom</text>
+  <text x="454" y="550" text-anchor="middle" class="s">or NER term</text>
+
+  <rect x="536" y="484" width="170" height="80" rx="6" class="ml"/>
+  <text x="621" y="504" text-anchor="middle" class="b">Ensemble, per class</text>
+  <text x="621" y="520" text-anchor="middle" class="s">Random Forest + SVM (Platt)</text>
+  <text x="621" y="534" text-anchor="middle" class="s">+ Gradient Boosting,</text>
+  <text x="621" y="548" text-anchor="middle" class="s">soft voting, 13 classes</text>
+
+  <rect x="724" y="484" width="250" height="80" rx="6" class="ml"/>
+  <text x="849" y="504" text-anchor="middle" class="b">Guardrails G1-G9</text>
+  <text x="849" y="520" text-anchor="middle" class="s">on-chain confidence and AUC floors,</text>
+  <text x="849" y="534" text-anchor="middle" class="s">restricted classes, role brand scope,</text>
+  <text x="849" y="548" text-anchor="middle" class="s">Pakistani brands, never a dose</text>
+
+  <path d="M178,524 L194,524" class="edgeg" marker-end="url(#ag)"/>
+  <path d="M372,524 L388,524" class="edgeg" marker-end="url(#ag)"/>
+  <path d="M518,524 L534,524" class="edgeg" marker-end="url(#ag)"/>
+  <path d="M706,524 L722,524" class="edgeg" marker-end="url(#ag)"/>
+
+  <!-- agent to gate -->
+  <path d="M250,412 L130,482" class="edge" marker-end="url(#a)"/>
+  <text x="196" y="446" class="lab">3</text>
+  <text x="210" y="446" class="s">predict(decision_txid)</text>
+  <!-- guardrails back to agent -->
+  <path d="M849,564 L849,598 L187,598 L187,414" class="edgeg" marker-end="url(#ag)"/>
+  <text x="560" y="594" class="lab" fill="#2f6f4f">4</text>
+  <text x="575" y="594" class="s">governed answer returned to the agent</text>
+  <!-- audit record -->
+  <path d="M955,484 L955,440 L560,440 L470,248" class="edgeg dash" marker-end="url(#ag)"/>
+  <text x="610" y="434" class="lab" fill="#2f6f4f">6</text>
+  <text x="625" y="434" class="s">audit record (hashes only), published by the hospital node</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo3NDEyMmQ1Yi01MTNjLTRlYmEtYWNlZS0zMWIzM2RjMmI5YmIAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaBlCBprhL/ONJXFfVLgfXG8AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpkYWRhODFlZi0xN2JmLTQ1N2EtOTUwMC00NjUyZTgzNmIxNGJscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNosq+hDpb65rwv0Nn+0OO0rAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgggGlrhQNww8JsXodoh6YDYnpvUhITDQu1qvosNU69BIqkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaMULpc4j2b3PcF3o8DmEtLwAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIE1o3p763rfYXvnwWv0sYkMtabRk+QfA4VQ8m8F5pcl5ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSPWZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjc0MTIyZDViLTUxM2MtNGViYS1hY2VlLTMxYjMzZGMyYjliYi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjEyZGNhODhjLTI5ZDQtNGEzYS1iYzNiLWUyMmM1ZDVlOTg0YnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCAaWuFA3DDwmxeh2iHpgNiem9SEhMNC7Wq+iw1Tr0EiqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggxYkfqso4FaiXncUg6JarZKjAp45+dGvuPFOEgFxmNBuiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggHNw2u1SgGhbJVfz7JKYAKGHyZkaiCItxc9AiHjl9Mj90Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQFnDGhHapv2kw6QYp0Aw/xTwOQUZjWWwBhckgKoF1upy2kiqvR3yXa9KwnGEt+aAvLRFQN4P3jXZ0fWV0IcwQrA=</c2pa:manifest></metadata></svg>

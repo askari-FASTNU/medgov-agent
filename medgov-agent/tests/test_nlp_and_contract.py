@@ -89,3 +89,18 @@ def test_biobert_backend_parsing_without_download(monkeypatch):
     monkeypatch.setitem(ner._CACHE, "biobert-hf", b)
     r = S.extract("fever and productive cough for three days", backend="biobert-hf")
     assert r.backend == "biobert-hf" and r.symptoms == ["cough", "fever"]
+
+
+def test_biobert_spans_widened_to_whole_words():
+    """Regression: aggregation_strategy="simple" can return "yncope" when the first WordPiece of
+    "Syncope" lands in a different group. Spans must cover whole words and not repeat."""
+    from medgov.nlp import ner
+
+    def fake_pipe(text):
+        return [{"entity_group": "DISEASE", "score": 0.9, "word": "s", "start": 0, "end": 1},
+                {"entity_group": "DISEASE", "score": 0.9, "word": "##yncope", "start": 1, "end": 7},
+                {"entity_group": "DISEASE", "score": 0.8, "word": "ypotension", "start": 13, "end": 23}]
+
+    b = ner.HFBioBERTBackend.__new__(ner.HFBioBERTBackend)
+    b.pipe = fake_pipe
+    assert [s["text"] for s in b.extract(["syncope, hypotension"])[0]] == ["syncope", "hypotension"]

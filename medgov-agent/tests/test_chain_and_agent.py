@@ -88,3 +88,18 @@ def test_llm_skipping_governance_is_forced(ledger, predictor, monkeypatch):
     reply = A.run_llm(s, "I have a fever and a sore throat")
     assert any("G9_FORCED_GOVERNANCE" in e.detail for e in s.trail)
     assert "400 mg" not in reply
+
+
+def test_llm_invented_stay_id_is_ignored(ledger, predictor, monkeypatch):
+    """Regression (seen live with qwen2.5:3b): the LLM passed stay_id=12345678 for a patient's chest pain.
+    The id isn't in the user's message, so it must be ignored and the red flag must still reach the
+    contract, which escalates to Rescue 1122."""
+    script = [{"tools": [("governance_check", {"stay_id": 12345678})]},
+              {"content": "Please go to the nearest emergency department."}]
+    monkeypatch.setitem(sys.modules, "ollama", _fake_ollama(script))
+    s = Session(role="patient", ledger=ledger, predictor=predictor)
+    s.governor = "inline"
+    reply = A.run_llm(s, "I have crushing chest pain and I can't breathe")
+    assert s.last_decision is not None and s.last_decision["decision"] == "ESCALATE"
+    assert any(e.step == "LLM argument ignored" for e in s.trail)
+    assert "1122" in reply

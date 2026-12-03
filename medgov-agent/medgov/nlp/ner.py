@@ -43,14 +43,33 @@ class HFBioBERTBackend:
             if not t.strip():
                 out.append([])
                 continue
-            spans = []
+            spans, seen = [], set()
             for r in self.pipe(t):
                 label = str(r.get("entity_group", "")).upper()
                 if label in _IGNORED_LABELS or float(r["score"]) < MIN_SCORE:
                     continue
-                text = t[r["start"]:r["end"]].strip() if r.get("start") is not None else r["word"]
-                if len(text) > 1:
-                    spans.append({"text": text, "label": label, "score": round(float(r["score"]), 3)})
+                if r.get("start") is None:
+                    continue
+                # WordPiece can split a word across entity groups ("S" + "##yncope"), so a group may
+                # start or end mid-word. Widen every span to whole words of the input text.
+                s, e = int(r["start"]), int(r["end"])
+                while s > 0 and t[s - 1].isalnum():
+                    s -= 1
+                while e < len(t) and t[e].isalnum():
+                    e += 1
+                if spans and spans[-1]["label"] == label and t[spans[-1]["end"]:s].strip() == "":
+                    # "suicidal" + "ideation" tagged as two groups: one mention, so merge them
+                    prev = spans[-1]
+                    prev["end"], prev["text"] = e, t[prev["start"]:e].strip()
+                    prev["score"] = round(min(prev["score"], float(r["score"])), 3)
+                    continue
+                text = t[s:e].strip()
+                if len(text) > 1 and (s, e) not in seen:
+                    seen.add((s, e))
+                    spans.append({"text": text, "label": label, "score": round(float(r["score"]), 3),
+                                  "start": s, "end": e})
+            for sp in spans:
+                sp.pop("start", None), sp.pop("end", None)
             out.append(spans)
         return out
 

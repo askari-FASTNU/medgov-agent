@@ -67,9 +67,15 @@ class Session:
         text, vitals, subject = self.user_text, None, None
         if stay_id in ("", None, 0, "0", "null", "None"):
             stay_id = None
-        if stay_id is None:
-            m = STAY_RX.search(self.user_text)
-            stay_id = int(m.group(1)) if m else None
+        # Only the user's own words decide whether a patient record is involved. A small LLM sometimes
+        # invents a stay id (e.g. 12345678 for "I have chest pain"); using it would abort the turn before
+        # the red flags reach the contract. So an id the user did not type is ignored.
+        m = STAY_RX.search(self.user_text)
+        typed = int(m.group(1)) if m else None
+        if stay_id is not None and str(stay_id).strip() != str(typed):
+            self.log("LLM argument ignored", "info",
+                     f"stay_id={stay_id} is not in the user's message; governing the message as typed")
+        stay_id = typed
         if stay_id is not None:
             rec = mimic.stay_record(int(stay_id))
             if rec is None:

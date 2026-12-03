@@ -157,24 +157,23 @@ In the web app:
 
 `python -m medgov train` writes `reports/metrics.md`, `reports/metrics.json` and two charts.
 Folds are split by patient (64 patients, 222 ED stays), so no patient is in both training and test.
-A reference run (lexicon NER backend, 3 repeats of 5-fold) gave:
+Results of the BioBERT run used in the report (3 repeats of 5-fold, patient-grouped):
 
 | Model | Macro ROC-AUC | Top-1 hit | Top-3 hit |
 |---|---|---|---|
 | Baseline: most common class | 0.500 | 0.398 | 0.759 |
-| Random Forest | 0.588 | 0.452 | 0.763 |
-| SVM (RBF) | 0.485 | 0.444 | 0.727 |
-| Gradient Boosting | 0.526 | 0.424 | 0.739 |
-| Soft-voting ensemble | 0.571 | 0.484 | 0.747 |
+| Random Forest | 0.591 | 0.446 | 0.765 |
+| SVM (RBF) | 0.488 | 0.432 | 0.721 |
+| Gradient Boosting | 0.528 | 0.464 | 0.749 |
+| Soft-voting ensemble | 0.574 | 0.476 | 0.741 |
 
-Read this honestly in the report: with 222 stays and chief complaints of two or three words, the
-model is only a little better than chance, and per-class AUCs move a lot between runs. That is why the
-guardrails hide unvalidated classes and refuse low-confidence answers. Your BioBERT run will give
-different numbers; use the ones in your `reports/metrics.md`.
+With 222 stays and chief complaints of two or three words, the model is only a little better than
+chance, and per-class AUCs move between runs. That is why the guardrails hide unvalidated classes
+and refuse low-confidence answers. Full results: `reports/metrics.md` and `../Report/MedGov_Final_Report.pdf`.
 
 Targets: 13 medicine classes the ED gave in at least 12 stays (from `pyxis`, mapped in
-`medgov/ml/labels.py`). Features: 63 canonical symptom flags (plus frequent BioBERT spans that don't map
-to a canonical symptom). Triage vitals are available with `train --with-vitals`; they didn't help
+`medgov/ml/labels.py`). Features: 66 (63 canonical symptom flags plus 3 frequent BioBERT terms that don't map to a
+canonical symptom). Triage vitals are available with `train --with-vitals`; they didn't help
 macro AUC in the reference run.
 
 ## Evidence for the report
