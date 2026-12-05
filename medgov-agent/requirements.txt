@@ -10,3 +10,4 @@ streamlit>=1.46
 transformers>=4.40     # BioBERT NER (alvaroalon2/biobert_diseases_ner)
 torch>=2.2
 pytest>=8
+cryptography>=42

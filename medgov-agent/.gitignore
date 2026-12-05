@@ -9,3 +9,4 @@ models/
 config/chain.json
 config/secret.key
 .DS_Store
+data/referral/

@@ -121,8 +121,9 @@ session = _session(role, purpose)
 hist_key = f"history::{role}::{purpose}"
 st.session_state.setdefault(hist_key, [])
 
-tab_chat, tab_chain, tab_policy, tab_audit, tab_model = st.tabs(
-    ["Agent", "Chain explorer", "Policy & consent", "Auditor", "Model"])
+tab_chat, tab_chain, tab_policy, tab_audit, tab_model, tab_ref, tab_drap = st.tabs(
+    ["Agent", "Chain explorer", "Policy & consent", "Auditor", "Model", "Referral governance (exam)",
+     "DRAP drug verification (use case 2)"])
 
 # ------------------------------------------------------------------ agent
 with tab_chat:
@@ -156,7 +157,8 @@ with tab_chat:
 
 # ------------------------------------------------------------------ chain explorer
 with tab_chain:
-    stream = st.selectbox("Stream", ledger.STREAMS, index=3)
+    existing = {x["name"] for x in ledger.call("auditor", "liststreams")}
+    stream = st.selectbox("Stream", [x for x in ledger.STREAMS if x in existing], index=3)
     items = ledger.items("auditor", stream)
     st.caption(f"{len(items)} items, read from the auditor node")
     rows = []
@@ -236,3 +238,197 @@ with tab_model:
         p = REPORTS_DIR / img
         if p.exists():
             st.image(str(p))
+
+
+# ------------------------------------------------------------------ exam use case: referral governance
+with tab_ref:
+    from medgov.referral.agents import SchedulingAgent, SpecialistAgent, TriageAgent
+    from medgov.referral.gateway import Referral
+
+    st.subheader("Triage -> Specialist -> Scheduling, through the blockchain governance gateway")
+    st.caption("Agents never message each other directly. The sender publishes a signed envelope (field names "
+               "and hashes only); the gateway checks identity, authorisation and each field against the on-chain "
+               "registry and access policy, delivers only permitted fields encrypted to the recipient, and writes "
+               "the audit record on chain.")
+    ref = Referral(ledger)
+    if "ref_ready" not in st.session_state:
+        with st.spinner("Setting up the referral streams, filters, registry and access policy..."):
+            ref.setup(log=lambda m: None)
+        st.session_state.ref_ready = True
+    reg = ref.registry()
+    rpol, rptx = ref.policy()
+    c1, c2 = st.columns([3, 2])
+    with c1:
+        st.markdown("**Agent registry (on chain)**")
+        st.dataframe(pd.DataFrame([{"agent": k, "role": e["role"], "status": e["status"], "version": e["version"],
+                                    "provider": e["provider"], "address": e["address"]} for k, e in reg.items()]),
+                     hide_index=True, width="stretch")
+    with c2:
+        st.markdown(f"**Access policy v{rpol['version']}** (on_violation = `{rpol['on_violation']}`)")
+        for role, tasks in rpol["fields"].items():
+            for task, fields in tasks.items():
+                st.caption(f"{role} / {task}: {', '.join(fields)}")
+        b1, b2, b3 = st.columns(3)
+        if b1.button("Policy: redact" if rpol["on_violation"] == "block" else "Policy: block"):
+            ref.publish_policy({"on_violation": "redact" if rpol["on_violation"] == "block" else "block"})
+            st.rerun()
+        sched_status = reg["scheduling_agent"]["status"]
+        if b2.button("Reinstate Scheduling" if sched_status == "revoked" else "Revoke Scheduling"):
+            ref.set_status("scheduling_agent", "active" if sched_status == "revoked" else "revoked")
+            st.rerun()
+        if b3.button("Auditor replay"):
+            rep = ref.verify()
+            st.session_state.ref_verify = rep
+
+    st.divider()
+    cc1, cc2, cc3 = st.columns([2, 2, 1])
+    stays = mimic.load_stays()
+    sel = cc1.selectbox("Patient (MIMIC-IV-ED stay)", [f"{r.stay_id}: {r.chiefcomplaint}" for r in stays.itertuples()],
+                        index=int(stays.index[stays.stay_id == 30683757][0]) if (stays.stay_id == 30683757).any() else 0)
+    overshare = cc2.checkbox("Specialist attaches its full assessment (diagnosis + medication history)")
+    impersonate = cc2.checkbox("Impersonation: Triage agent's key signs the Specialist's message")
+    if cc3.button("Run referral", type="primary"):
+        tri, spe, sch = TriageAgent(), SpecialistAgent(), SchedulingAgent()
+        case = tri.intake(int(sel.split(":")[0]))
+        s0 = ref.send(tri.agent_id, spe.agent_id, "specialist_review", case)
+        r0 = ref.process(s0["envelope_txid"])
+        got0 = ref.read_inbox(spe.agent_id)
+        assessment = spe.review(got0[-1]["content"]) if got0 else None
+        r1, got1, conf = None, [], None
+        if assessment:
+            s1 = ref.send(spe.agent_id, sch.agent_id, "book_appointment",
+                          spe.booking_message(assessment, include_full_assessment=overshare),
+                          publish_as=tri.agent_id if impersonate else None)
+            r1 = ref.process(s1["envelope_txid"])
+            r1["sent"] = spe.booking_message(assessment, include_full_assessment=overshare)
+            got1 = ref.read_inbox(sch.agent_id)
+            conf = sch.book(got1[-1])["confirmation"] if got1 else None
+        st.session_state.ref_last = {"r0": r0, "case_fields": sorted(case), "r1": r1,
+                                     "received": got1[-1]["content"] if got1 else None, "confirmation": conf}
+
+    last = st.session_state.get("ref_last")
+    if last:
+        r0, r1 = last["r0"], last["r1"]
+        st.markdown(f"**1. Triage -> Specialist** ({r0['decision']['decision']}): fields "
+                    f"{', '.join(last['case_fields'])}. Audit txid `{r0['audit_txid']}`")
+        if r1:
+            d = r1["decision"]
+            k1, k2, k3 = st.columns(3)
+            with k1:
+                st.markdown("**2. Specialist sends**")
+                st.json(r1["sent"], expanded=True)
+                st.caption(f"Envelope on chain: `{r1['audit']['msg_txid']}` signed by `{r1['publisher']}`")
+            with k2:
+                colour = {"DELIVERED": "green", "DELIVERED_REDACTED": "orange", "BLOCKED": "red"}[d["decision"]]
+                st.markdown(f"**Gateway decision:** :{colour}[{d['decision']}]  \n{d['reason']} "
+                            f"(access policy v{r1['policy_version']})")
+                for rr in d["rules"]:
+                    st.markdown(f"{'✅' if rr['ok'] else '❌'} **{rr['id']}** {rr['name']}: {rr['detail']}")
+            with k3:
+                st.markdown("**3. Scheduling receives**")
+                st.json(last["received"] or {"nothing": "message not delivered"}, expanded=True)
+                if last["confirmation"]:
+                    st.success("Patient sees: " + last["confirmation"])
+            with st.expander("On-chain audit record (access_decisions)", expanded=False):
+                st.json(r1["audit"])
+    st.markdown("**Scheduling agent's conversation history** (everything it has ever been given)")
+    hist = ref.history("scheduling_agent")
+    st.caption(f"{len(hist)} messages; fields ever received: "
+               f"{sorted({k for m in hist for k in m['content']}) or 'none'}")
+    if st.session_state.get("ref_verify"):
+        rep = st.session_state.ref_verify
+        st.dataframe(pd.DataFrame(rep["decisions"]), hide_index=True, width="stretch")
+        (st.error if rep["problems"] else st.success)(
+            "; ".join(rep["problems"]) or f"All {len(rep['decisions'])} referral decisions replay identically.")
+
+
+# ------------------------------------------------------------------ use case 2: DRAP drug verification
+with tab_drap:
+    from medgov.drap.demo import FICTITIOUS, TEXT as DRAP_TEXT
+    from medgov.drap.service import Drap
+
+    st.subheader("Use case 2: DRAP drug verification on the blockchain (same code, no retraining)")
+    st.caption("1 patient gives symptoms → 2 BioBERT extracts them → 3 request forwarded to DRAP (salted hash only) "
+               "→ 4 DRAP reduces the search space to registered products for the role, stored on chain before the "
+               "model runs → 5 drug verification contract (hash on chain) → 6 same trained model → 7 contract "
+               "verifies every product (C1-C3, D1-D5) → 8 verification record stored on chain.")
+    drap = Drap(ledger, predictor=_predictor())
+    if "drap_ready" not in st.session_state:
+        with st.spinner("Setting up DRAP streams, filters, authority, contract and registry..."):
+            drap.setup(log=lambda m: None)
+        st.session_state.drap_ready = True
+    auth, _ = drap.authority()
+    dreg = drap.registry()
+    d1, d2 = st.columns([3, 2])
+    with d1:
+        st.markdown(f"**DRAP registry on chain** ({len(dreg)} products, authority `{auth}`)")
+        st.dataframe(pd.DataFrame([{"reg_no": e["reg_no"], "brand": e["brand"], "generic": e["generic"],
+                                    "class": e["med_class"], "otc": e["otc"], "status": e["status"],
+                                    "version": e["version"], "by DRAP": e["publisher"] == auth}
+                                   for e in sorted(dreg.values(), key=lambda e: e["reg_no"])]),
+                     hide_index=True, width="stretch", height=260)
+    with d2:
+        st.markdown("**DRAP actions** (published from the DRAP address)")
+        pick = st.selectbox("Product", sorted(e["brand"] for e in dreg.values()),
+                            index=sorted(e["brand"] for e in dreg.values()).index("Brufen") if "brufen" in dreg else 0)
+        a1, a2, a3 = st.columns(3)
+        if a1.button("Suspend"):
+            drap.set_status(pick, "suspended", "quality alert (demo)"); st.rerun()
+        if a2.button("Recall"):
+            drap.set_status(pick, "recalled", "recall (demo)"); st.rerun()
+        if a3.button("Re-register"):
+            drap.set_status(pick, "registered"); st.rerun()
+        st.markdown("**Drug verification lookup** (auditor node)")
+        q = st.text_input("Brand or registration number", "Brufen")
+        if st.button("Verify drug"):
+            st.session_state.drap_check = drap.check(q)
+        if st.session_state.get("drap_check"):
+            c = st.session_state.drap_check
+            (st.success if c["verdict"].startswith("VERIFIED") else st.error)(c["verdict"])
+            st.json(c, expanded=False)
+
+    st.divider()
+    r1, r2, r3 = st.columns([3, 1, 1])
+    dtext = r1.text_input("Patient symptoms", DRAP_TEXT)
+    drole = r2.selectbox("Role", ["patient", "nurse", "clinician"])
+    fake = r3.checkbox("Hospital list has an unregistered product (Feverex)")
+    if st.button("Run drug verification", type="primary"):
+        with st.spinner("Running the 8 steps on chain..."):
+            st.session_state.drap_last = drap.run(dtext, drole, extra_formulary=[FICTITIOUS] if fake else None)
+    res = st.session_state.get("drap_last")
+    if res:
+        st.dataframe(pd.DataFrame([{"step": s_["step"], "status": s_["status"], "detail": s_["detail"],
+                                    "txid": (s_["txid"] or "")[:20]} for s_ in res["steps"]]),
+                     hide_index=True, width="stretch")
+        if "contract" in res:
+            c = res["contract"]
+            colour = {"VERIFIED": "green", "VERIFIED_FILTERED": "orange"}.get(c["decision"], "red")
+            st.markdown(f"**Contract decision:** :{colour}[{c['decision']}]: {c['reason']}")
+            k1, k2 = st.columns(2)
+            with k1:
+                st.markdown("**Classes** (model output after the DRAP search space and policy)")
+                st.dataframe(pd.DataFrame([{"class": x["class"], "p": x["p"], "result": "shown"} for x in c["classes_shown"]]
+                                          + [{"class": x["class"], "p": x["p"], "result": f"masked {x['rule']}: {x['why']}"}
+                                             for x in c["classes_masked"][:8]]), hide_index=True, width="stretch")
+            with k2:
+                st.markdown("**Products**")
+                rows = ([{"brand": v["brand"], "generic": v["generic"], "result": f"VERIFIED (DRAP {v['reg_no']})"}
+                         for v in c["verified"]]
+                        + [{"brand": w["brand"], "generic": w["generic"], "result": "withheld for role (D4)"}
+                           for w in c.get("withheld_for_role", [])]
+                        + [{"brand": r_["brand"], "generic": r_["generic"], "result": "REMOVED, failed " + ", ".join(r_["failed"])}
+                           for r_ in c["removed"]])
+                st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+            st.info(res["reply"])
+            with st.expander("On-chain records (search space by DRAP, verification by gov)"):
+                st.json({"search_space_txid": res["search_space_txid"], "verification_txid": res["verification_txid"],
+                         "search_space": {"classes": res["space"]["classes"], "reg_nos": res["space"]["reg_nos"]}})
+        else:
+            st.warning(res.get("reason", ""))
+    if st.button("Auditor replay (drug verifications)"):
+        st.session_state.drap_verify = drap.verify()
+    if st.session_state.get("drap_verify"):
+        rep = st.session_state.drap_verify
+        st.dataframe(pd.DataFrame(rep["verifications"]), hide_index=True, width="stretch")
+        (st.error if rep["problems"] else st.success)(
+            "; ".join(rep["problems"]) or f"All {len(rep['verifications'])} verifications replay identically.")

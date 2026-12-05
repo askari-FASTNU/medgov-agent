@@ -81,7 +81,9 @@ class Node:
 class Ledger:
     """What the app needs from the chain, independent of real MultiChain vs the test simulator."""
 
-    STREAMS = ["policy", "consent", "gov_requests", "gov_decisions", "audit_log"]
+    STREAMS = ["policy", "consent", "gov_requests", "gov_decisions", "audit_log",
+               "agent_registry", "access_policy", "agent_messages", "access_decisions",
+               "drap_registry", "drug_verifications"]
 
     def __init__(self, nodes: dict[str, Node], mode: str, chain: str):
         self.nodes, self.mode, self.chain = nodes, mode, chain

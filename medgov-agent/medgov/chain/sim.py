@@ -9,7 +9,9 @@ It is NOT a blockchain: there is no peer-to-peer network or consensus, and each 
 from __future__ import annotations
 
 import fcntl
+import base64
 import hashlib
+import hmac
 import json
 import secrets
 import shutil
@@ -82,6 +84,9 @@ class SimRPC:
     def _my(self, st) -> str:
         return st["nodes"][self.node]
 
+    def _owns(self, st, addr) -> bool:
+        return addr == st["nodes"][self.node] or addr in st.get("wallets", {}).get(self.node, [])
+
     def _has(self, st, addr, perm) -> bool:
         return perm in st["perms"].get(addr, [])
 
@@ -111,6 +116,30 @@ class SimRPC:
         with self.store.state() as st:
             return {"chainname": st["chain"], "description": "SIMULATED MultiChain (offline test mode)",
                     "version": "sim", "nodeaddress": f"{self.node}@simulator", "blocks": st["blocks"][-1]["height"]}
+
+    def _getnewaddress(self, *a):
+        with self.store.state(write=True) as st:
+            addr = _addr()
+            st.setdefault("wallets", {}).setdefault(self.node, []).append(addr)
+            st.setdefault("signkeys", {})[addr] = secrets.token_hex(32)
+            return addr
+
+    # Simulator stand-in for ECDSA message signatures: an HMAC under a per-address secret that only the
+    # owning node's wallet can use. Real MultiChain signs with the address's private key.
+    def _signmessage(self, addr, message):
+        with self.store.state(write=True) as st:
+            if not self._owns(st, addr):
+                raise RPCError(-4, "Private key not available for this address")
+            key = st.setdefault("signkeys", {}).setdefault(addr, secrets.token_hex(32))
+            return base64.b64encode(hmac.new(bytes.fromhex(key), message.encode(), hashlib.sha256).digest()).decode()
+
+    def _verifymessage(self, addr, signature, message):
+        with self.store.state() as st:
+            key = st.get("signkeys", {}).get(addr)
+            if not key:
+                return False
+            good = base64.b64encode(hmac.new(bytes.fromhex(key), message.encode(), hashlib.sha256).digest()).decode()
+            return hmac.compare_digest(good, str(signature))
 
     def _getaddresses(self, verbose=False):
         with self.store.state() as st:
@@ -226,7 +255,7 @@ class SimRPC:
     def _publishfrom(self, from_addr, stream, keys, data, *a):
         keys = [keys] if isinstance(keys, str) else list(keys)
         with self.store.state(write=True) as st:
-            if from_addr != self._my(st):
+            if not self._owns(st, from_addr):
                 raise RPCError(-11, "Private key for from-address is not found in this wallet")
             s = self._stream(st, stream)
             if not self._has(st, from_addr, "send"):

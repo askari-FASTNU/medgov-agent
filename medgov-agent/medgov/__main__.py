@@ -194,6 +194,72 @@ def cmd_demo(a):
     run_demo(use_llm=not a.no_llm)
 
 
+def cmd_referral(a):
+    from .referral.gateway import Referral
+    led = _ledger()
+    ref = Referral(led)
+    if a.action == "demo":
+        from .referral import demo
+        print(demo.run(led))
+        print("saved to evidence/referral_demo.txt")
+        return
+    ref.setup(log=lambda m: print("setup:", m))
+    if a.action == "registry":
+        for k, e in ref.registry().items():
+            print(f"{k:17} role={e['role']:10} status={e['status']:7} v{e['version']}  {e['address']}  {e['provider']}")
+        pol, tx = ref.policy()
+        print(f"access policy v{pol['version']} ({tx[:16]}...): on_violation={pol['on_violation']}")
+        for role, tasks in pol["fields"].items():
+            for task, fields in tasks.items():
+                print(f"  {role} may receive for {task}: {', '.join(fields)}")
+    elif a.action in ("revoke", "reinstate"):
+        tx = ref.set_status(a.agent, "revoked" if a.action == "revoke" else "active")
+        print(f"{a.agent} -> {'revoked' if a.action == 'revoke' else 'active'}, registry txid {tx}")
+    elif a.action == "verify":
+        rep = ref.verify()
+        for r in rep["decisions"]:
+            print(r)
+        print("OK: all decisions replay identically." if not rep["problems"] else rep["problems"])
+    elif a.action == "history":
+        print(json.dumps(ref.history(a.agent), indent=2))
+
+
+def cmd_drap(a):
+    from .drap.service import Drap
+    led = _ledger()
+    d = Drap(led)
+    if a.action == "demo":
+        from .drap import demo
+        print(demo.run(led))
+        print("saved to evidence/drap_demo.txt")
+        return
+    d.setup(log=lambda m: print("setup:", m))
+    if a.action == "run":
+        from .drap.demo import show
+        res = d.run(a.text or "I have a cough and fever with a sore throat", a.role)
+        show(res)
+    elif a.action == "check":
+        print(json.dumps(d.check(a.name or "Panadol"), indent=2))
+    elif a.action in ("suspend", "recall", "reinstate"):
+        st = {"suspend": "suspended", "recall": "recalled", "reinstate": "registered"}[a.action]
+        print(f"{a.name} -> {st}, txid {d.set_status(a.name, st, a.reason or '')}")
+    elif a.action == "registry":
+        auth, _ = d.authority()
+        for e in sorted(d.registry().values(), key=lambda e: e["reg_no"]):
+            print(f"{e['reg_no']}  {e['brand']:22} {e['generic'][:30]:30} {e['med_class']:22} "
+                  f"otc={'Y' if e['otc'] else 'N'} {e['status']:10} v{e['version']} "
+                  f"{'DRAP' if e['publisher'] == auth else 'NOT DRAP'}")
+    elif a.action == "space":
+        pol, _ = d.gov.policy()
+        sp = d.search_space(a.role, pol)
+        print(f"role {a.role} ({sp['brand_scope']}): classes {sp['classes']}\nreg_nos {sp['reg_nos']}")
+    elif a.action == "verify":
+        rep = d.verify()
+        for r in rep["verifications"]:
+            print(r)
+        print("OK: all verifications replay identically." if not rep["problems"] else rep["problems"])
+
+
 def main(argv=None):
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
     p = argparse.ArgumentParser(prog="python -m medgov", description=__doc__,
@@ -250,6 +316,20 @@ def main(argv=None):
     dm = sub.add_parser("demo")
     dm.add_argument("--no-llm", action="store_true")
     dm.set_defaults(fn=cmd_demo)
+
+    rf = sub.add_parser("referral", help="exam use case: governed Triage -> Specialist -> Scheduling messages")
+    rf.add_argument("action", choices=["setup", "demo", "registry", "revoke", "reinstate", "verify", "history"])
+    rf.add_argument("agent", nargs="?", default="scheduling_agent")
+    rf.set_defaults(fn=cmd_referral)
+
+    dr = sub.add_parser("drap", help="use case 2: DRAP drug verification on chain, no retraining")
+    dr.add_argument("action", choices=["setup", "demo", "run", "check", "suspend", "recall", "reinstate",
+                                       "registry", "space", "verify"])
+    dr.add_argument("name", nargs="?", default=None, help="brand or DEMO reg number (check/suspend/...)")
+    dr.add_argument("--text", default=None, help="symptoms for 'run'")
+    dr.add_argument("--role", default="patient", choices=["patient", "nurse", "clinician", "researcher"])
+    dr.add_argument("--reason", default="", help="reason for a status change")
+    dr.set_defaults(fn=cmd_drap)
 
     a = p.parse_args(argv)
     if a.cmd == "policy" and a.action == "set" and (a.key is None or a.value is None):

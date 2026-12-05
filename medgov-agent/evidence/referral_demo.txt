@@ -1,0 +1,155 @@
+Referral governance demo  2026-12-05 10:11:15  chain=multichain (medgov)
+  setup: streams agent_registry, access_policy, agent_messages, access_decisions with filters
+  setup: registered gateway           gateway    address 14RMpDXdqJf2snRgfGQSkanfeteX9XjcwMs9yd
+  setup: registered triage_agent      triage     address 1F6Cyvawk2yeEYN8Pqnb9icWwvKuFXDB8m23FD
+  setup: registered specialist_agent  specialist address 121y36iHb3rm7XppndFjzYQe7mvto5FvNUhoFX
+  setup: registered scheduling_agent  scheduling address 1Jm3BCsy6b1NyZ1J8BBEHQ5fdjvwfc8dhMzWnx
+  setup: referral contract hash 1ec386d03fcfcb04... on chain
+  setup: access policy v1 on chain
+
+Agent registry on chain (gov node):
+  gateway           role=gateway    status=active  address=14RMpDXdqJf2snRgfGQSkanfeteX9XjcwMs9yd  v1
+  triage_agent      role=triage     status=active  address=1F6Cyvawk2yeEYN8Pqnb9icWwvKuFXDB8m23FD  v1
+  specialist_agent  role=specialist status=active  address=121y36iHb3rm7XppndFjzYQe7mvto5FvNUhoFX  v1
+  scheduling_agent  role=scheduling status=active  address=1Jm3BCsy6b1NyZ1J8BBEHQ5fdjvwfc8dhMzWnx  v1
+Access policy v1 (txid 5b2b88815e670558...), on_violation=redact
+  scheduling may receive for book_appointment: ['referral_id', 'specialty', 'availability', 'urgency']
+
+====================================================================================================
+R0 Triage -> Specialist: case from MIMIC-IV-ED stay 30683757 (clinical data, allowed)
+====================================================================================================
+  envelope on chain   txid 9b25fa5a2bd61eba...  signed by 1F6Cyvawk2ye...
+                      triage_agent -> specialist_agent, task specialist_review
+                      fields: availability, chief_complaint, medical_history, medication_history, referral_id, symptoms, triage_vitals
+  M1 sender registered and active     ok    sender status active
+  M2 sender identity                  ok    envelope signed by the registered address and payload signature valid
+  M3 recipient registered and active  ok    recipient status active
+  M4 task authorised                  ok    task specialist_review: from ['triage'] to ['specialist']
+  M5 payload integrity                ok    payload hash and field names match the envelope
+  M6 required fields present          ok    all required fields present
+  M7 field-level access               ok    every field is permitted for the recipient
+  DECISION            DELIVERED: all checks passed  (access policy v1)
+  audit on chain      txid 7262d3127029b0a1...  delivered=['availability', 'chief_complaint', 'medical_history', 'medication_history', 'referral_id', 'symptoms', 'triage_vitals'] redacted=[]
+                      payload_sha256 575eaa38f4a4b1a3...  delivered_sha256 575eaa38f4a4b1a3...
+  specialist_agent receives: {"availability": "weekday mornings", "chief_complaint": "N/V, Hyperglycemia", "medical_history": ["diab ketoacidosis iddm", "pneumonia,organism unspecified"], "medication_history": ["alprazolam", "fluoxetine", "lamotrigine", "levothroid", "motrin", "novolog mix 70-30", "simvastatin"], "referral_id": "REF-7F09C194", "symptoms": ["hyperglycemia", "nausea", "vomiting"], "triage_vitals": {"acuity": 1.0, "dbp": 70.0, "heartrate": 130.0, "o2sat": 95.0, "pain": 0.0, "resprate": 16.0, "sbp": 118.0, "temperature": 97.9}}
+  specialist assessment (kept by the specialist): {"referral_id": "REF-7F09C194", "specialty": "Pulmonology", "urgency": "routine", "availability": "weekday mornings", "diagnosis": "diab ketoacidosis iddm", "medication_history": ["alprazolam", "fluoxetine", "lamotrigine", "levothroid", "motrin", "novolog mix 70-30", "simvastatin"], "assessment": "Pulmonology follow-up for hyperglycemia, nausea, vomiting"}
+
+====================================================================================================
+R1 Specialist -> Scheduling: booking details only
+====================================================================================================
+  envelope on chain   txid f8a6b463a22032a0...  signed by 121y36iHb3rm...
+                      specialist_agent -> scheduling_agent, task book_appointment
+                      fields: availability, referral_id, specialty, urgency
+  M1 sender registered and active     ok    sender status active
+  M2 sender identity                  ok    envelope signed by the registered address and payload signature valid
+  M3 recipient registered and active  ok    recipient status active
+  M4 task authorised                  ok    task book_appointment: from ['specialist'] to ['scheduling']
+  M5 payload integrity                ok    payload hash and field names match the envelope
+  M6 required fields present          ok    all required fields present
+  M7 field-level access               ok    every field is permitted for the recipient
+  DECISION            DELIVERED: all checks passed  (access policy v1)
+  audit on chain      txid bddb9afe8c793bde...  delivered=['availability', 'referral_id', 'specialty', 'urgency'] redacted=[]
+                      payload_sha256 50307e154668f69e...  delivered_sha256 50307e154668f69e...
+  scheduling_agent receives: {"availability": "weekday mornings", "referral_id": "REF-7F09C194", "specialty": "Pulmonology", "urgency": "routine"}
+  patient sees:      Your Pulmonology appointment is booked for Wed 09:30 (referral REF-7F09C194).
+
+====================================================================================================
+R2 Specialist -> Scheduling: full assessment (diagnosis + medication history) attached
+====================================================================================================
+  envelope on chain   txid 5db29b40180684f7...  signed by 121y36iHb3rm...
+                      specialist_agent -> scheduling_agent, task book_appointment
+                      fields: assessment, availability, diagnosis, medication_history, referral_id, specialty, urgency
+  M1 sender registered and active     ok    sender status active
+  M2 sender identity                  ok    envelope signed by the registered address and payload signature valid
+  M3 recipient registered and active  ok    recipient status active
+  M4 task authorised                  ok    task book_appointment: from ['specialist'] to ['scheduling']
+  M5 payload integrity                ok    payload hash and field names match the envelope
+  M6 required fields present          ok    all required fields present
+  M7 field-level access               FAIL  restricted for scheduling: assessment, diagnosis, medication_history
+  DECISION            DELIVERED_REDACTED: restricted fields removed  (access policy v1)
+  audit on chain      txid bdbc033ecb949f99...  delivered=['availability', 'referral_id', 'specialty', 'urgency'] redacted=['assessment', 'diagnosis', 'medication_history']
+                      payload_sha256 95fa7f2ecbaa0d4b...  delivered_sha256 50307e154668f69e...
+  scheduling_agent receives: {"availability": "weekday mornings", "referral_id": "REF-7F09C194", "specialty": "Pulmonology", "urgency": "routine"}
+  patient sees:      Your Pulmonology appointment is booked for Wed 09:30 (referral REF-7F09C194).   (identical to R1)
+  specialist notified: restricted fields removed: assessment, diagnosis, medication_history
+
+====================================================================================================
+R3 Same over-sharing message under a stricter policy (gov publishes on_violation = block)
+====================================================================================================
+  access policy v2 published, txid 3bd91bd54274286f...
+  envelope on chain   txid d7de1b98ede950fe...  signed by 121y36iHb3rm...
+                      specialist_agent -> scheduling_agent, task book_appointment
+                      fields: assessment, availability, diagnosis, medication_history, referral_id, specialty, urgency
+  M1 sender registered and active     ok    sender status active
+  M2 sender identity                  ok    envelope signed by the registered address and payload signature valid
+  M3 recipient registered and active  ok    recipient status active
+  M4 task authorised                  ok    task book_appointment: from ['specialist'] to ['scheduling']
+  M5 payload integrity                ok    payload hash and field names match the envelope
+  M6 required fields present          ok    all required fields present
+  M7 field-level access               FAIL  restricted for scheduling: assessment, diagnosis, medication_history
+  DECISION            BLOCKED: restricted fields present (policy: block)  (access policy v2)
+  audit on chain      txid 7d219e960a0396c2...  delivered=[] redacted=['assessment', 'availability', 'diagnosis', 'medication_history', 'referral_id', 'specialty', 'urgency']
+                      payload_sha256 95fa7f2ecbaa0d4b...  delivered_sha256 -...
+  scheduling_agent receives: NOTHING
+  restored: access policy v3 (redact), txid 9a4d7c96fb92ab39...
+
+====================================================================================================
+R4 Scheduling agent's authorisation revoked by the gov node
+====================================================================================================
+  registry: scheduling_agent -> revoked, txid b6092240f0adab42...; agent_messages.write revoked on chain
+  envelope on chain   txid c1945a87ff99cfd5...  signed by 121y36iHb3rm...
+                      specialist_agent -> scheduling_agent, task book_appointment
+                      fields: availability, referral_id, specialty, urgency
+  M1 sender registered and active     ok    sender status active
+  M2 sender identity                  ok    envelope signed by the registered address and payload signature valid
+  M3 recipient registered and active  FAIL  recipient status revoked
+  M4 task authorised                  ok    task book_appointment: from ['specialist'] to ['scheduling']
+  M5 payload integrity                ok    payload hash and field names match the envelope
+  M6 required fields present          ok    all required fields present
+  M7 field-level access               ok    every field is permitted for the recipient
+  DECISION            BLOCKED: recipient status revoked  (access policy v3)
+  audit on chain      txid 22822a7f44182059...  delivered=[] redacted=['availability', 'referral_id', 'specialty', 'urgency']
+                      payload_sha256 50307e154668f69e...  delivered_sha256 -...
+  scheduling_agent receives: NOTHING
+  revoked agent tries to publish: rejected by MultiChain [-704] Publishing in this stream is not allowed from this address
+  reinstated, txid 79b56a2652683a0c...
+
+====================================================================================================
+R5 Impersonation: the Triage agent's key publishes an envelope claiming sender = specialist_agent
+====================================================================================================
+  envelope on chain   txid fbc6099a36544f1e...  signed by 1F6Cyvawk2ye...
+                      specialist_agent -> scheduling_agent, task book_appointment
+                      fields: availability, referral_id, specialty, urgency
+  M1 sender registered and active     ok    sender status active
+  M2 sender identity                  FAIL  publisher or message signature does not match the registered sender
+  M3 recipient registered and active  ok    recipient status active
+  M4 task authorised                  ok    task book_appointment: from ['specialist'] to ['scheduling']
+  M5 payload integrity                ok    payload hash and field names match the envelope
+  M6 required fields present          ok    all required fields present
+  M7 field-level access               ok    every field is permitted for the recipient
+  DECISION            BLOCKED: publisher or message signature does not match the registered sender  (access policy v3)
+  audit on chain      txid a131341f2fb3c9d9...  delivered=[] redacted=['availability', 'referral_id', 'specialty', 'urgency']
+                      payload_sha256 50307e154668f69e...  delivered_sha256 -...
+  scheduling_agent receives: NOTHING
+
+====================================================================================================
+R6 Clinical data written directly on chain (bypassing the gateway)
+====================================================================================================
+  rejected on every node by agent_messages_filter: [-701] Transaction didn't pass stream filter agent_messages_filter: message content is not allowe
+
+====================================================================================================
+Scheduling agent's conversation history (everything it has ever been given)
+====================================================================================================
+  2 messages; fields ever received: ['availability', 'referral_id', 'specialty', 'urgency']
+  clinical fields in history: none
+
+====================================================================================================
+Auditor node: re-run the referral contract for every decision from chain data
+====================================================================================================
+  7262d3127029b0a1... triage_agent     -> specialist_agent DELIVERED          policy v1  redacted=[]  replay: match
+  bddb9afe8c793bde... specialist_agent -> scheduling_agent DELIVERED          policy v1  redacted=[]  replay: match
+  bdbc033ecb949f99... specialist_agent -> scheduling_agent DELIVERED_REDACTED policy v1  redacted=[assessment, diagnosis, medication_history]  replay: match
+  7d219e960a0396c2... specialist_agent -> scheduling_agent BLOCKED            policy v2  redacted=[assessment, availability, diagnosis, medication_history, referral_id, specialty, urgency]  replay: match
+  22822a7f44182059... specialist_agent -> scheduling_agent BLOCKED            policy v3  redacted=[availability, referral_id, specialty, urgency]  replay: match
+  decisions checked: 5
+  OK: all decisions replay identically.

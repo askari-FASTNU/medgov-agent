@@ -1,0 +1,65 @@
+{
+  "type": "access_policy",
+  "version": 1,
+  "name": "Inter-agent referral data sharing",
+  "on_violation": "redact",
+  "tasks": {
+    "specialist_review": {
+      "from": [
+        "triage"
+      ],
+      "to": [
+        "specialist"
+      ],
+      "required": [
+        "referral_id",
+        "chief_complaint",
+        "symptoms"
+      ]
+    },
+    "book_appointment": {
+      "from": [
+        "specialist"
+      ],
+      "to": [
+        "scheduling"
+      ],
+      "required": [
+        "referral_id",
+        "specialty",
+        "availability"
+      ]
+    }
+  },
+  "fields": {
+    "specialist": {
+      "specialist_review": [
+        "referral_id",
+        "chief_complaint",
+        "symptoms",
+        "medical_history",
+        "medication_history",
+        "triage_vitals",
+        "availability"
+      ]
+    },
+    "scheduling": {
+      "book_appointment": [
+        "referral_id",
+        "specialty",
+        "availability",
+        "urgency"
+      ]
+    }
+  },
+  "clinical_fields": [
+    "chief_complaint",
+    "symptoms",
+    "medical_history",
+    "medication_history",
+    "diagnosis",
+    "triage_vitals",
+    "assessment",
+    "clinical_notes"
+  ]
+}
