@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700" font-family="Helvetica, Arial, sans-serif" font-size="12" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b03030"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6f4f"/></marker>
+  </defs>
+  <style>
+    .b{font-weight:bold}.s{font-size:10.5px;fill:#333}.lab{font-size:11px;font-weight:bold}
+    .stream{fill:#e8f0f8;stroke:#1f4e79}.node{fill:#fff;stroke:#1f4e79;stroke-width:1.3}
+    .agent{fill:#fff;stroke:#333;stroke-width:1.3}.off{fill:#f6f6f6;stroke:#777;stroke-dasharray:4 3}
+    .e{stroke:#333;stroke-width:1.4;fill:none}.eg{stroke:#2f6f4f;stroke-width:1.6;fill:none}
+    .er{stroke:#b03030;stroke-width:1.6;fill:none}.d{stroke-dasharray:5 4}
+  </style>
+
+  <!-- chain band -->
+  <rect x="12" y="10" width="976" height="215" rx="8" fill="#f3f7fb" stroke="#1f4e79" stroke-width="1.4"/>
+  <text x="26" y="30" class="b" fill="#1f4e79">MultiChain "medgov": permissioned chain, 3 nodes. On chain: identities, policy, hashes and audit only</text>
+  <rect x="26" y="42" width="226" height="70" class="stream"/>
+  <text x="139" y="60" text-anchor="middle" class="b">agent_registry (gov writes)</text>
+  <text x="139" y="76" text-anchor="middle" class="s">agent id, role, provider, address,</text>
+  <text x="139" y="90" text-anchor="middle" class="s">X25519 public key, status, version</text>
+  <text x="139" y="104" text-anchor="middle" class="s">revocation = new version + permission revoke</text>
+  <rect x="266" y="42" width="226" height="70" class="stream"/>
+  <text x="379" y="60" text-anchor="middle" class="b">access_policy (gov writes)</text>
+  <text x="379" y="76" text-anchor="middle" class="s">referral contract SHA-256; per task:</text>
+  <text x="379" y="90" text-anchor="middle" class="s">allowed sender/recipient roles and the</text>
+  <text x="379" y="104" text-anchor="middle" class="s">fields each recipient may receive</text>
+  <rect x="506" y="42" width="226" height="70" class="stream"/>
+  <text x="619" y="60" text-anchor="middle" class="b">agent_messages (agents write)</text>
+  <text x="619" y="76" text-anchor="middle" class="s">envelope signed by the sender's address:</text>
+  <text x="619" y="90" text-anchor="middle" class="s">ids, task, field NAMES, payload SHA-256</text>
+  <text x="619" y="104" text-anchor="middle" class="s">filter rejects any content on every node</text>
+  <rect x="746" y="42" width="228" height="70" class="stream"/>
+  <text x="860" y="60" text-anchor="middle" class="b">access_decisions (gov writes)</text>
+  <text x="860" y="76" text-anchor="middle" class="s">audit: decision, rules M1-M7, fields</text>
+  <text x="860" y="90" text-anchor="middle" class="s">delivered / redacted, policy version,</text>
+  <text x="860" y="104" text-anchor="middle" class="s">payload and delivered hashes</text>
+
+  <rect x="26" y="132" width="300" height="80" rx="6" class="node"/>
+  <text x="176" y="150" text-anchor="middle" class="b">hospital node</text>
+  <text x="176" y="167" text-anchor="middle" class="s">holds the three agents' wallet keys (one per</text>
+  <text x="176" y="182" text-anchor="middle" class="s">provider in production); each agent publishes</text>
+  <text x="176" y="197" text-anchor="middle" class="s">its envelope to agent_messages from its own address</text>
+  <rect x="346" y="132" width="300" height="80" rx="6" class="node"/>
+  <text x="496" y="150" text-anchor="middle" class="b">gov node: policy decision point</text>
+  <text x="496" y="167" text-anchor="middle" class="s">referral contract (pure, hash-anchored): M1 sender</text>
+  <text x="496" y="182" text-anchor="middle" class="s">active, M2 identity, M3 recipient active, M4 task,</text>
+  <text x="496" y="197" text-anchor="middle" class="s">M5 integrity, M6 required, M7 fields; writes audit (5)</text>
+  <rect x="666" y="132" width="308" height="80" rx="6" class="node"/>
+  <text x="820" y="150" text-anchor="middle" class="b">auditor node (read-only)</text>
+  <text x="820" y="167" text-anchor="middle" class="s">re-runs the contract for every decision</text>
+  <text x="820" y="182" text-anchor="middle" class="s">from the registry, policy and envelope</text>
+  <text x="820" y="197" text-anchor="middle" class="s">versions each audit record cites</text>
+
+  <!-- agents -->
+  <rect x="20" y="290" width="190" height="78" rx="6" class="agent"/>
+  <text x="115" y="310" text-anchor="middle" class="b">Triage Agent (provider A)</text>
+  <text x="115" y="327" text-anchor="middle" class="s">collects symptoms, retrieves</text>
+  <text x="115" y="341" text-anchor="middle" class="s">medical + medication history</text>
+  <text x="115" y="357" text-anchor="middle" class="s">role: triage</text>
+  <rect x="20" y="420" width="190" height="78" rx="6" class="agent"/>
+  <text x="115" y="440" text-anchor="middle" class="b">Specialist Agent (provider B)</text>
+  <text x="115" y="457" text-anchor="middle" class="s">reviews case, recommends</text>
+  <text x="115" y="471" text-anchor="middle" class="s">specialty and urgency</text>
+  <text x="115" y="487" text-anchor="middle" class="s">role: specialist</text>
+  <rect x="790" y="340" width="194" height="110" rx="6" class="agent"/>
+  <text x="887" y="360" text-anchor="middle" class="b">Scheduling Agent (provider C)</text>
+  <text x="887" y="377" text-anchor="middle" class="s">books from referral_id,</text>
+  <text x="887" y="391" text-anchor="middle" class="s">specialty, availability</text>
+  <text x="887" y="409" text-anchor="middle" class="s">conversation history holds</text>
+  <text x="887" y="423" text-anchor="middle" class="s">only what the gateway delivered</text>
+  <text x="887" y="440" text-anchor="middle" class="s">role: scheduling</text>
+
+  <!-- gateway -->
+  <rect x="330" y="300" width="340" height="190" rx="8" fill="#fff4f4" stroke="#b03030" stroke-width="2"/>
+  <text x="500" y="320" text-anchor="middle" class="b" fill="#b03030">GOVERNANCE GATEWAY: enforcement point</text>
+  <text x="500" y="338" text-anchor="middle" class="s">agents never message each other directly</text>
+  <text x="346" y="360" class="s">a. decrypt payload with the gateway's private key</text>
+  <text x="346" y="376" class="s">b. payload SHA-256 and field names = envelope (M5)</text>
+  <text x="346" y="392" class="s">c. verifymessage(sender's registered address) (M2)</text>
+  <text x="346" y="408" class="s">d. read registry + policy from chain, run contract</text>
+  <text x="346" y="424" class="s">e. keep permitted fields only; drop the rest</text>
+  <text x="346" y="440" class="s">f. encrypt for the recipient's registered public key</text>
+  <text x="346" y="456" class="s">g. delete the transit copy (no restricted data kept)</text>
+  <text x="346" y="472" class="s">h. publish the audit record to access_decisions</text>
+
+  <!-- flows -->
+  <path d="M210,318 L328,340" class="e" marker-end="url(#a)"/>
+  <text x="216" y="300" class="lab">1</text><text x="228" y="300" class="s">case + signature,</text>
+  <text x="228" y="313" class="s">sealed for gateway</text>
+  <path d="M328,372 L212,436" class="eg" marker-end="url(#g)"/>
+  <text x="240" y="440" class="lab" fill="#2f6f4f">2</text><text x="252" y="440" class="s">full case</text>
+  <text x="240" y="452" class="s">(clinical fields</text>
+  <text x="240" y="464" class="s">ok for specialist)</text>
+  <path d="M210,488 L328,472" class="e" marker-end="url(#a)"/>
+  <text x="214" y="512" class="lab">3</text><text x="226" y="512" class="s">booking + diagnosis +</text>
+  <text x="226" y="525" class="s">medication history (over-share)</text>
+  <path d="M670,395 L788,395" class="eg" marker-end="url(#g)"/>
+  <text x="678" y="384" class="lab" fill="#2f6f4f">4</text><text x="690" y="384" class="s">booking fields</text>
+  <text x="678" y="411" class="s">only, sealed for C</text>
+
+  <!-- chain interactions -->
+  <path d="M115,290 L115,214" class="e d" marker-end="url(#a)"/>
+  <text x="122" y="250" class="s">envelope tx (field</text>
+  <text x="122" y="262" class="s">names + hashes)</text>
+  <path d="M300,132 L560,113" class="e d" marker-end="url(#a)"/>
+  <path d="M496,300 L496,214" class="e" marker-end="url(#a)"/>
+  <text x="503" y="250" class="s">gateway runs on the gov node:</text>
+  <text x="503" y="262" class="s">reads registry + policy, contract decides</text>
+  <path d="M620,132 L790,113" class="er" marker-end="url(#r)"/>
+
+  <!-- off chain stores -->
+  <rect x="20" y="575" width="300" height="100" rx="6" class="off"/>
+  <text x="170" y="595" text-anchor="middle" class="b">Off chain at provider A</text>
+  <text x="170" y="613" text-anchor="middle" class="s">clinical records (here: MIMIC-IV-ED diagnosis,</text>
+  <text x="170" y="627" text-anchor="middle" class="s">medrecon, triage tables); never on chain;</text>
+  <text x="170" y="641" text-anchor="middle" class="s">Triage agent retrieves history from here</text>
+  <rect x="350" y="575" width="300" height="100" rx="6" class="off"/>
+  <text x="500" y="595" text-anchor="middle" class="b">Off chain at the gateway</text>
+  <text x="500" y="613" text-anchor="middle" class="s">transit store: ciphertext to the gateway, deleted</text>
+  <text x="500" y="627" text-anchor="middle" class="s">after the decision; recipient inboxes: ciphertext</text>
+  <text x="500" y="641" text-anchor="middle" class="s">readable only with the recipient's private key</text>
+  <rect x="680" y="575" width="300" height="100" rx="6" class="off"/>
+  <text x="830" y="595" text-anchor="middle" class="b">Off chain at each agent</text>
+  <text x="830" y="613" text-anchor="middle" class="s">its own X25519 private key and MultiChain</text>
+  <text x="830" y="627" text-anchor="middle" class="s">signing key; its conversation history</text>
+  <text x="830" y="641" text-anchor="middle" class="s">(decrypted deliveries only)</text>
+  <path d="M20,329 C6,335 6,560 40,574" class="e d" marker-end="url(#a)"/>
+  <text x="14" y="566" class="s"> </text>
+  <path d="M500,490 L500,573" class="e d" marker-end="url(#a)"/>
+  <path d="M887,450 L860,573" class="e d" marker-end="url(#a)"/>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo4OGNjZGNkYi00NzIyLTRhNTItYjY1YS1hMmFjNDA4OWIwMmYAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaHr0PgmeMGrjdE2Q12UZqEkAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoxNWYxNGE5NC1kNWRiLTQ3NmYtYjI4OC0wZDg1ZDUyYzM3MjFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoeR6StW9amzXY1GfUhFCLCQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggf7BTAoc8m8LH7sStYAmPImn0ugXKRw25u72kaMYWgw6kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaCiYIQQpnx1UOgR0WbLcSE4AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIF0eukE8maUmP4RA/WlUxVTNBqQqYOBFJw+dlz1nXUc+ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSkVZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjg4Y2NkY2RiLTQ3MjItNGE1Mi1iNjVhLWEyYWM0MDg5YjAyZi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmMzODRlMDA3LTlkNTQtNDk2ZC1iODBmLWI0ODE4MTA5ZmMzYXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCB/sFMChzybwsfuxK1gCY8iafS6BcpHDbm7vaRoxhaDDqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggkL68eRbn16PgvxF7YvyZ/+S9D4lpHtnBvYWBQ4l2tbKiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggYf5jkaZ8lSHD/P9eTrutZ6WrI4Dszz/s4qrkE0vGwm10Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQEb1rQiIsqSvvusfabALJEHlj0yiCKeXVey4Pw3265CRZSqYzh9rQq0shimtMKns/oZQwvEmgV+z3Dy44N4Wm4k=</c2pa:manifest></metadata></svg>

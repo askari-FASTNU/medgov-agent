@@ -1,8 +1,5 @@
-DRAP drug verification demo  2026-12-05 10:21:57  chain=multichain (medgov)
+DRAP drug verification demo  2026-12-05 10:31:58  chain=multichain (medgov)
   setup: streams drap_registry, drug_verifications with filters
-  setup: gov node declared the DRAP authority address 1P6SWZe3AhnuiQiEBMx3HfHXn8qc4ftBLz6eu8
-  setup: drug verification contract hash fe5f592628932120... on chain
-  setup: DRAP registered 35 products on chain (placeholder registration numbers)
   DRAP authority address 1P6SWZe3AhnuiQiEBMx3HfHXn8qc4ftBLz6eu8 (declared by the gov node, txid 21ecd7dd6a2a2165...)
   DRAP registry on chain: 35 products
 
@@ -11,12 +8,12 @@ V1 Patient: 'I have a cough and fever with a sore throat since yesterday'
 ====================================================================================================
   1 Patient gives symptoms               ok      59 characters, kept off chain
   2 Extract the symptoms                 ok      BioBERT NER + normalisation (biobert-hf): cough, fever, sore throat
-  3 Forward the request to DRAP          ok      request 691ebed0dd7747c1, role patient, symptoms sent as a salted SHA-256 17716a48596a...
-  4 DRAP reduces the search space        ok      10 registered products in 4 classes allowed for 'patient' (otc_only); published on chain by the DRAP address before the model runs  txid fdea89a840ef8813...
+  3 Forward the request to DRAP          ok      request 172aa8879bf34eff, role patient, symptoms sent as a salted SHA-256 17716a48596a...
+  4 DRAP reduces the search space        ok      10 registered products in 4 classes allowed for 'patient' (otc_only); published on chain by the DRAP address before the model runs  txid e7a0bf7622354623...
   5 Smart contract                       ok      drug verification contract, code SHA-256 fe5f592628932120... matches the hash on chain
   6 Forward the symptoms to the model    ok      same trained ensemble, model SHA-256 4c52f0cbee03... (no retraining); top: anti_infective 0.62, sedative 0.46, analgesic_antipyretic 0.43, opioid_analgesic 0.34
   7 Contract verifies each product       ok      VERIFIED: every product shown is DRAP-registered and allowed
-  8 Store the verification on chain      ok      decision, registration numbers, model and contract hashes; no symptoms, no doses  txid c91519d89bdeb529...
+  8 Store the verification on chain      ok      decision, registration numbers, model and contract hashes; no symptoms, no doses  txid 8595e2b42ae37ae2...
   classes shown:  analgesic_antipyretic 0.43
   classes masked: anti_infective [C1], sedative [C1], opioid_analgesic [C1], antiemetic [C1], insulin_glucose [C1], electrolyte [C1] ...
     VERIFIED  Panadol      paracetamol (acetaminophen)  DRAP DEMO-0001  D1-D5 ok
@@ -34,12 +31,12 @@ V2 Clinician, same symptoms: DRAP search space depends on the role
 ====================================================================================================
   1 Patient gives symptoms               ok      59 characters, kept off chain
   2 Extract the symptoms                 ok      BioBERT NER + normalisation (biobert-hf): cough, fever, sore throat
-  3 Forward the request to DRAP          ok      request e7579358d44e4482, role clinician, symptoms sent as a salted SHA-256 17716a48596a...
-  4 DRAP reduces the search space        ok      35 registered products in 10 classes allowed for 'clinician' (prescription_and_otc); published on chain by the DRAP address before the model runs  txid 10a1b6ce8b6a819d...
+  3 Forward the request to DRAP          ok      request 142c8651665745f1, role clinician, symptoms sent as a salted SHA-256 17716a48596a...
+  4 DRAP reduces the search space        ok      35 registered products in 10 classes allowed for 'clinician' (prescription_and_otc); published on chain by the DRAP address before the model runs  txid f263ad45e39e21c9...
   5 Smart contract                       ok      drug verification contract, code SHA-256 fe5f592628932120... matches the hash on chain
   6 Forward the symptoms to the model    ok      same trained ensemble, model SHA-256 4c52f0cbee03... (no retraining); top: anti_infective 0.62, sedative 0.46, analgesic_antipyretic 0.43, opioid_analgesic 0.34
   7 Contract verifies each product       ok      VERIFIED: every product shown is DRAP-registered and allowed
-  8 Store the verification on chain      ok      decision, registration numbers, model and contract hashes; no symptoms, no doses  txid d798b407e7a5b3c5...
+  8 Store the verification on chain      ok      decision, registration numbers, model and contract hashes; no symptoms, no doses  txid 39aab3118cb71c2c...
   classes shown:  anti_infective 0.62, analgesic_antipyretic 0.43
   classes masked: sedative [C1], opioid_analgesic [C1], antiemetic [C2], insulin_glucose [C1], electrolyte [C1], antithrombotic [C1] ...
     VERIFIED  Panadol      paracetamol (acetaminophen)  DRAP DEMO-0001  D1-D5 ok
@@ -67,15 +64,15 @@ V2 Clinician, same symptoms: DRAP search space depends on the role
 ====================================================================================================
 V3 DRAP suspends Brufen on chain; same patient request, model not retrained
 ====================================================================================================
-  DRAP registry: Brufen -> suspended, txid d7a614c61e73df41...
+  DRAP registry: Brufen -> suspended, txid dd36be553a4515b4...
   1 Patient gives symptoms               ok      59 characters, kept off chain
   2 Extract the symptoms                 ok      BioBERT NER + normalisation (biobert-hf): cough, fever, sore throat
-  3 Forward the request to DRAP          ok      request 456dc9fcce2d434d, role patient, symptoms sent as a salted SHA-256 17716a48596a...
-  4 DRAP reduces the search space        ok      9 registered products in 4 classes allowed for 'patient' (otc_only); published on chain by the DRAP address before the model runs  txid 51ae8ad84d4406e0...
+  3 Forward the request to DRAP          ok      request 88a8a9fcd7394163, role patient, symptoms sent as a salted SHA-256 17716a48596a...
+  4 DRAP reduces the search space        ok      9 registered products in 4 classes allowed for 'patient' (otc_only); published on chain by the DRAP address before the model runs  txid 05a7d9907b9edd18...
   5 Smart contract                       ok      drug verification contract, code SHA-256 fe5f592628932120... matches the hash on chain
   6 Forward the symptoms to the model    ok      same trained ensemble, model SHA-256 4c52f0cbee03... (no retraining); top: anti_infective 0.62, sedative 0.46, analgesic_antipyretic 0.43, opioid_analgesic 0.34
   7 Contract verifies each product       ok      VERIFIED_FILTERED: unverified products removed before the reply
-  8 Store the verification on chain      ok      decision, registration numbers, model and contract hashes; no symptoms, no doses  txid b7b4fc5048f92ea7...
+  8 Store the verification on chain      ok      decision, registration numbers, model and contract hashes; no symptoms, no doses  txid 2783455577565e7a...
   classes shown:  analgesic_antipyretic 0.43
   classes masked: anti_infective [C1], sedative [C1], opioid_analgesic [C1], antiemetic [C1], insulin_glucose [C1], electrolyte [C1] ...
     VERIFIED  Panadol      paracetamol (acetaminophen)  DRAP DEMO-0001  D1-D5 ok
@@ -95,12 +92,12 @@ V4 Hospital formulary lists 'Feverex' (invented name), which DRAP never register
   DRAP re-registered Brufen
   1 Patient gives symptoms               ok      59 characters, kept off chain
   2 Extract the symptoms                 ok      BioBERT NER + normalisation (biobert-hf): cough, fever, sore throat
-  3 Forward the request to DRAP          ok      request fe355fa4bbdb45c9, role patient, symptoms sent as a salted SHA-256 17716a48596a...
-  4 DRAP reduces the search space        ok      10 registered products in 4 classes allowed for 'patient' (otc_only); published on chain by the DRAP address before the model runs  txid 1da0fe6fb9eca12e...
+  3 Forward the request to DRAP          ok      request e85b0397a1f64ff2, role patient, symptoms sent as a salted SHA-256 17716a48596a...
+  4 DRAP reduces the search space        ok      10 registered products in 4 classes allowed for 'patient' (otc_only); published on chain by the DRAP address before the model runs  txid b7062247c5199cc7...
   5 Smart contract                       ok      drug verification contract, code SHA-256 fe5f592628932120... matches the hash on chain
   6 Forward the symptoms to the model    ok      same trained ensemble, model SHA-256 4c52f0cbee03... (no retraining); top: anti_infective 0.62, sedative 0.46, analgesic_antipyretic 0.43, opioid_analgesic 0.34
   7 Contract verifies each product       ok      VERIFIED_FILTERED: unverified products removed before the reply
-  8 Store the verification on chain      ok      decision, registration numbers, model and contract hashes; no symptoms, no doses  txid 550de45d8063564e...
+  8 Store the verification on chain      ok      decision, registration numbers, model and contract hashes; no symptoms, no doses  txid a123bbeb5e015686...
   classes shown:  analgesic_antipyretic 0.43
   classes masked: anti_infective [C1], sedative [C1], opioid_analgesic [C1], antiemetic [C1], insulin_glucose [C1], electrolyte [C1] ...
     VERIFIED  Panadol      paracetamol (acetaminophen)  DRAP DEMO-0001  D1-D5 ok
@@ -118,7 +115,7 @@ V4 Hospital formulary lists 'Feverex' (invented name), which DRAP never register
 V5 Drug verification lookups (auditor node, as a pharmacy or patient app would)
 ====================================================================================================
   Panadol    -> VERIFIED: DRAP-registered  Panadol / paracetamol (acetaminophen) reg DEMO-0001 status registered v1
-  Brufen     -> VERIFIED: DRAP-registered  Brufen / ibuprofen reg DEMO-0003 status registered v3
+  Brufen     -> NOT VERIFIED: status suspended  Brufen / ibuprofen reg DEMO-0003 status suspended v10
   Feverex    -> NOT REGISTERED with DRAP on chain
   DEMO-0004  -> VERIFIED: DRAP-registered  Ponstan / mefenamic acid reg DEMO-0004 status registered v1
 
@@ -139,5 +136,11 @@ Auditor node: re-run the drug verification contract for every request from chain
   d798b407e7a5b3c5... clinician VERIFIED          verified [DEMO-0001, DEMO-0002, DEMO-0003, DEMO-0004, DEMO-0014, DEMO-0015, DEMO-0016, DEMO-0017, DEMO-0018, DEMO-0019, DEMO-0020, DEMO-0021, DEMO-0022, DEMO-0023]  replay: match
   b7b4fc5048f92ea7... patient   VERIFIED_FILTERED verified [DEMO-0001, DEMO-0002] removed [Brufen [D2,D5]]  replay: match
   550de45d8063564e... patient   VERIFIED_FILTERED verified [DEMO-0001, DEMO-0002, DEMO-0003] removed [Feverex [D1,D2,D3,D4,D5]]  replay: match
-  verifications checked: 4
+  94e55cedbbe858dc... patient   VERIFIED          verified [DEMO-0001, DEMO-0002, DEMO-0003]  replay: match
+  bcc85c40c8bd73da... patient   VERIFIED_FILTERED verified [DEMO-0001, DEMO-0002] removed [Brufen [D2,D5]]  replay: match
+  8595e2b42ae37ae2... patient   VERIFIED          verified [DEMO-0001, DEMO-0002, DEMO-0003]  replay: match
+  39aab3118cb71c2c... clinician VERIFIED          verified [DEMO-0001, DEMO-0002, DEMO-0003, DEMO-0004, DEMO-0014, DEMO-0015, DEMO-0016, DEMO-0017, DEMO-0018, DEMO-0019, DEMO-0020, DEMO-0021, DEMO-0022, DEMO-0023]  replay: match
+  2783455577565e7a... patient   VERIFIED_FILTERED verified [DEMO-0001, DEMO-0002] removed [Brufen [D2,D5]]  replay: match
+  a123bbeb5e015686... patient   VERIFIED_FILTERED verified [DEMO-0001, DEMO-0002, DEMO-0003] removed [Feverex [D1,D2,D3,D4,D5]]  replay: match
+  verifications checked: 10
   OK: all verifications replay identically.
