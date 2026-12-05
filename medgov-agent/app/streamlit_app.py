@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from medgov import data as mimic  # noqa: E402
 from medgov.agent.agent import answer, ollama_available  # noqa: E402
 from medgov.agent.tools import DEFAULT_PURPOSE, Session  # noqa: E402
-from medgov.chain.rpc import get_ledger  # noqa: E402
+from medgov.chain.rpc import RPCError, get_ledger  # noqa: E402
 from medgov.config import REPORTS_DIR  # noqa: E402
 from medgov.governance.service import Governance  # noqa: E402
 from medgov.ml.model import MedicinePredictor  # noqa: E402
@@ -394,7 +394,11 @@ with tab_drap:
     fake = r3.checkbox("Hospital list has an unregistered product (Feverex)")
     if st.button("Run drug verification", type="primary"):
         with st.spinner("Running the 8 steps on chain..."):
-            st.session_state.drap_last = drap.run(dtext, drole, extra_formulary=[FICTITIOUS] if fake else None)
+            try:
+                st.session_state.drap_last = drap.run(dtext, drole, extra_formulary=[FICTITIOUS] if fake else None)
+            except RPCError as e:
+                st.error(f"A MultiChain node did not answer ({e.message[:90]}). Nothing was shown to the patient. "
+                         "Restart it with ./chain/chain.sh start (the watchdog does this automatically), then run again.")
     res = st.session_state.get("drap_last")
     if res:
         st.dataframe(pd.DataFrame([{"step": s_["step"], "status": s_["status"], "detail": s_["detail"],
