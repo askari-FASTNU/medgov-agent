@@ -224,6 +224,13 @@ def cmd_referral(a):
         print(json.dumps(ref.history(a.agent), indent=2))
 
 
+def cmd_icd(a):
+    from .ml import icd
+    rep = icd.run(n_repeats=a.repeats)
+    print(icd.summary(rep))
+    print("saved reports/icd_metrics.json and reports/icd_chapter_to_medclass.csv")
+
+
 def cmd_drap(a):
     from .drap.service import Drap
     led = _ledger()
@@ -321,6 +328,10 @@ def main(argv=None):
     rf.add_argument("action", choices=["setup", "demo", "registry", "revoke", "reinstate", "verify", "history"])
     rf.add_argument("agent", nargs="?", default="scheduling_agent")
     rf.set_defaults(fn=cmd_referral)
+
+    ic = sub.add_parser("icd", help="ICD-coded labels: diagnosis chapters as the target, same features and CV")
+    ic.add_argument("--repeats", type=int, default=3)
+    ic.set_defaults(fn=cmd_icd)
 
     dr = sub.add_parser("drap", help="use case 2: DRAP drug verification on chain, no retraining")
     dr.add_argument("action", choices=["setup", "demo", "run", "check", "suspend", "recall", "reinstate",

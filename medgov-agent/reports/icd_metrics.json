@@ -1,0 +1,257 @@
+{
+  "target": "ICD diagnosis chapter (ICD-9 and ICD-10 mapped to one scheme), multi-label",
+  "n_stays": 222,
+  "n_patients": 64,
+  "stays_with_icd": 221,
+  "chapters": [
+    "A-B infectious",
+    "E endocrine/metabolic",
+    "F mental",
+    "I circulatory",
+    "J respiratory",
+    "K digestive",
+    "M musculoskeletal",
+    "N genitourinary",
+    "R symptoms/signs",
+    "S-T injury/poisoning",
+    "V-Y external causes",
+    "Z health factors"
+  ],
+  "chapter_counts": {
+    "A-B infectious": 12,
+    "E endocrine/metabolic": 59,
+    "F mental": 14,
+    "I circulatory": 68,
+    "J respiratory": 13,
+    "K digestive": 24,
+    "M musculoskeletal": 13,
+    "N genitourinary": 29,
+    "R symptoms/signs": 84,
+    "S-T injury/poisoning": 36,
+    "V-Y external causes": 40,
+    "Z health factors": 43
+  },
+  "dropped_rare_chapters": {
+    "D5-D8 blood": 11,
+    "C-D4 neoplasms": 4,
+    "G nervous": 5,
+    "L skin": 10,
+    "H eye/ear": 6
+  },
+  "n_features": 66,
+  "ner_backend": "biobert-hf",
+  "cv_scheme": "5-fold GroupKFold by patient, 3 repeat(s)",
+  "cv": {
+    "rf": {
+      "macro_auc": {
+        "mean": 0.6887814700773585,
+        "std": 0.017095658639623434
+      },
+      "micro_ap": {
+        "mean": 0.37479199575386013,
+        "std": 0.013443109210261199
+      },
+      "micro_f1@0.5": {
+        "mean": 0.40170940002260397,
+        "std": 0.010803211657023413
+      },
+      "top1_hit": {
+        "mean": 0.4726134585289515,
+        "std": 0.029025410001551497
+      },
+      "top3_hit": {
+        "mean": 0.7668231611893583,
+        "std": 0.01890930512299621
+      }
+    },
+    "svm": {
+      "macro_auc": {
+        "mean": 0.6265902379640398,
+        "std": 0.0161906033345274
+      },
+      "micro_ap": {
+        "mean": 0.37465077961901344,
+        "std": 0.007303532447880436
+      },
+      "micro_f1@0.5": {
+        "mean": 0.2749479812105703,
+        "std": 0.012895150060565026
+      },
+      "top1_hit": {
+        "mean": 0.49608763693270735,
+        "std": 0.0343575874805949
+      },
+      "top3_hit": {
+        "mean": 0.7918622848200313,
+        "std": 0.012322391039142136
+      }
+    },
+    "gb": {
+      "macro_auc": {
+        "mean": 0.633539747315067,
+        "std": 0.02689948266302025
+      },
+      "micro_ap": {
+        "mean": 0.40897092369844706,
+        "std": 0.019191413833734367
+      },
+      "micro_f1@0.5": {
+        "mean": 0.36300576182274097,
+        "std": 0.02829183519951011
+      },
+      "top1_hit": {
+        "mean": 0.5179968701095462,
+        "std": 0.022131667642771448
+      },
+      "top3_hit": {
+        "mean": 0.8262910798122066,
+        "std": 0.026833220969455767
+      }
+    },
+    "ensemble": {
+      "macro_auc": {
+        "mean": 0.6874135335718595,
+        "std": 0.01908616914525502
+      },
+      "micro_ap": {
+        "mean": 0.42452654061835426,
+        "std": 0.01736752015972282
+      },
+      "micro_f1@0.5": {
+        "mean": 0.35168525530487066,
+        "std": 0.011742875189824347
+      },
+      "top1_hit": {
+        "mean": 0.5117370892018779,
+        "std": 0.021343007350525606
+      },
+      "top3_hit": {
+        "mean": 0.8309859154929579,
+        "std": 0.013279000585662898
+      }
+    },
+    "prevalence_baseline": {
+      "macro_auc": {
+        "mean": 0.5,
+        "std": 0.0
+      },
+      "micro_ap": {
+        "mean": 0.2912377148009332,
+        "std": 0.0
+      },
+      "micro_f1@0.5": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "top1_hit": {
+        "mean": 0.39436619718309857,
+        "std": 0.0
+      },
+      "top3_hit": {
+        "mean": 0.7323943661971831,
+        "std": 0.0
+      }
+    }
+  },
+  "per_chapter_auc": {
+    "A-B infectious": 0.4035714285714286,
+    "E endocrine/metabolic": 0.5857335967557451,
+    "F mental": 0.8971497252747253,
+    "I circulatory": 0.5023395721925134,
+    "J respiratory": 0.7272727272727273,
+    "K digestive": 0.899726430976431,
+    "M musculoskeletal": 0.8365844681634156,
+    "N genitourinary": 0.6294443451849204,
+    "R symptoms/signs": 0.6901742581090408,
+    "S-T injury/poisoning": 0.7464157706093191,
+    "V-Y external causes": 0.7575549450549451,
+    "Z health factors": 0.646225802260621
+  },
+  "bridge": [
+    {
+      "icd_chapter": "R symptoms/signs",
+      "stays": 84,
+      "top_medicine_classes": "opioid_analgesic (37); anti_infective (27); analgesic_antipyretic (17); antiemetic (16)"
+    },
+    {
+      "icd_chapter": "I circulatory",
+      "stays": 68,
+      "top_medicine_classes": "opioid_analgesic (18); anti_infective (15); cardiovascular (14); antithrombotic (12)"
+    },
+    {
+      "icd_chapter": "E endocrine/metabolic",
+      "stays": 59,
+      "top_medicine_classes": "anti_infective (19); analgesic_antipyretic (13); opioid_analgesic (13); insulin_glucose (12)"
+    },
+    {
+      "icd_chapter": "Z health factors",
+      "stays": 43,
+      "top_medicine_classes": "anti_infective (12); opioid_analgesic (10); cardiovascular (8); analgesic_antipyretic (8)"
+    },
+    {
+      "icd_chapter": "V-Y external causes",
+      "stays": 40,
+      "top_medicine_classes": "opioid_analgesic (12); anti_infective (11); analgesic_antipyretic (9); sedative (7)"
+    },
+    {
+      "icd_chapter": "S-T injury/poisoning",
+      "stays": 36,
+      "top_medicine_classes": "opioid_analgesic (11); anti_infective (10); sedative (7); analgesic_antipyretic (7)"
+    },
+    {
+      "icd_chapter": "N genitourinary",
+      "stays": 29,
+      "top_medicine_classes": "anti_infective (14); opioid_analgesic (6); cardiovascular (5); respiratory_steroid (5)"
+    },
+    {
+      "icd_chapter": "K digestive",
+      "stays": 24,
+      "top_medicine_classes": "antiemetic (8); opioid_analgesic (8); anti_infective (8); gi_acid_suppressant (6)"
+    },
+    {
+      "icd_chapter": "F mental",
+      "stays": 14,
+      "top_medicine_classes": "sedative (7); analgesic_antipyretic (6); vitamin_supplement (6); antipsychotic (4)"
+    },
+    {
+      "icd_chapter": "M musculoskeletal",
+      "stays": 13,
+      "top_medicine_classes": "analgesic_antipyretic (5); cardiovascular (3); opioid_analgesic (3); antithrombotic (2)"
+    },
+    {
+      "icd_chapter": "J respiratory",
+      "stays": 13,
+      "top_medicine_classes": "anti_infective (7); analgesic_antipyretic (4); cardiovascular (2); diuretic (2)"
+    },
+    {
+      "icd_chapter": "A-B infectious",
+      "stays": 12,
+      "top_medicine_classes": "anti_infective (5); opioid_analgesic (4); respiratory_steroid (3); insulin_glucose (3)"
+    },
+    {
+      "icd_chapter": "D5-D8 blood",
+      "stays": 11,
+      "top_medicine_classes": "analgesic_antipyretic (5); anti_infective (2); gi_acid_suppressant (2); sedative (1)"
+    },
+    {
+      "icd_chapter": "L skin",
+      "stays": 10,
+      "top_medicine_classes": "anti_infective (9); insulin_glucose (3); analgesic_antipyretic (2); opioid_analgesic (2)"
+    },
+    {
+      "icd_chapter": "H eye/ear",
+      "stays": 6,
+      "top_medicine_classes": "analgesic_antipyretic (2); electrolyte (1); insulin_glucose (1); antithrombotic (1)"
+    },
+    {
+      "icd_chapter": "G nervous",
+      "stays": 5,
+      "top_medicine_classes": "anti_infective (4); analgesic_antipyretic (2); electrolyte (2); antiemetic (1)"
+    },
+    {
+      "icd_chapter": "C-D4 neoplasms",
+      "stays": 4,
+      "top_medicine_classes": "analgesic_antipyretic (2); anti_infective (2); opioid_analgesic (2); antiemetic (1)"
+    }
+  ]
+}
